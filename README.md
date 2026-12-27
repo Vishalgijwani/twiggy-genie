@@ -59,6 +59,7 @@ Copy `.env.example` to `.env` only if you extend the server (HTTP transport, rea
 | Reorder from history | ✅ Working (`localStorage`) |
 | Swiss Minimalist chat-first UI: sidebar + centred chat + MCP Activity panel, Discover filters, categorised menus, checkout, tracking, favourites/history | ✅ Working |
 | Hinglish NLU (quantities, budget, cheapest/fastest, spice, remove/clear cart) | ✅ Working (rule-based) |
+| Conversational NLU: 113-dish menu, fuzzy/synonym dish matching, occasions (party/breakfast/dessert/Jain), greetings/questions, context follow-ups ("dusra wala", "ek aur add kar") | ✅ Working (rule-based; demo dataset larger than server seed data) |
 | Cart: steppers, free-delivery progress, payment + schedule options, group-cart share link | ✅ Working (payment simulated) |
 | Tracking: live route on map, moving rider, ETA countdown, trip card, cancel before pickup, rating | ⚠️ Simulated — advances on a timer |
 | Copy MCP config + export tool-call log | ✅ Working |

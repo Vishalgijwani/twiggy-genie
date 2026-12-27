@@ -543,6 +543,48 @@ const RESTAURANTS=[
 {id:"r8",name:"Sweet Tooth",cuisine:"Desserts",rating:4.6,eta:19,area:"MG Road",price2:500,offer:"Free delivery · FREEDEL",menu:[
  ["Brownie Sundae",199,1,520,8,0,1],["Kulfi Falooda",179,1,410,9,0,1],["Cheesecake Slice",249,1,450,7,0,0],["Rasmalai",149,1,300,8,0,0],["Cold Coffee",129,1,190,4,0,0]]}
 ];
+
+/* Expanded demo menu: common dishes people actually ask for, so the
+   assistant can decode far more than the suggested prompts. Fictional. */
+const MENU_EXTRA={
+r1:[["Chole Bhature",199,1,720,16,2,1],["Rajma Chawal",179,1,560,15,1,1],
+ ["Kadhai Paneer",269,1,480,19,3,0],["Palak Paneer",249,1,430,18,1,0],
+ ["Paneer Tikka",249,1,390,21,2,1],["Aloo Paratha",129,1,460,9,1,1],
+ ["Vada Pav",79,1,340,7,2,0],["Pav Bhaji",149,1,520,10,2,1],
+ ["Samosa",49,1,260,5,1,0],["Pani Puri",99,1,240,5,2,0],
+ ["Bhel Puri",99,1,280,6,2,0],["Sweet Lassi",99,1,210,7,0,1],
+ ["Masala Chai",49,1,80,2,0,0],["Satvik Jain Thali",249,1,640,18,0,0]],
+r2:[["Plain Dosa",119,1,360,7,0,0],["Rava Dosa",149,1,410,8,1,0],
+ ["Set Dosa",129,1,380,8,0,0],["Poha",99,1,300,6,1,1],
+ ["Upma",99,1,310,7,1,0],["Lemon Rice",129,1,420,7,1,0],
+ ["Curd Rice",119,1,350,8,0,0],["Bisi Bele Bath",149,1,480,11,2,0],
+ ["Kesari Bath",79,1,280,4,0,0],["Jain Masala Dosa",159,1,420,9,1,0]],
+r3:[["White Sauce Pasta",279,1,610,19,1,1],["Red Sauce Pasta",259,1,540,16,2,0],
+ ["Grilled Veg Sandwich",149,1,390,11,1,1],["Cheese Garlic Bread",179,1,420,13,0,0],
+ ["Tiramisu",229,1,430,7,0,0],["Cappuccino",119,1,110,4,0,0]],
+r4:[["Veg Momos",129,1,320,9,2,1],["Fried Veg Momos",149,1,410,9,2,0],
+ ["Veg Manchurian",199,1,430,10,2,1],["Schezwan Noodles",219,1,560,13,3,0],
+ ["Chilli Chicken",279,0,470,29,3,1],["Sweet Corn Soup",129,1,180,5,0,0],
+ ["Hot and Sour Soup",139,1,170,6,2,0],["Chicken Fried Rice",219,0,540,22,2,0],
+ ["Chicken Hakka Noodles",229,0,580,24,2,0]],
+r5:[["Aloo Tikki Burger",99,1,430,9,1,0],["Paneer Burger",169,1,520,17,2,1],
+ ["Masala Maggi",99,1,380,8,2,1],["Cheese Maggi",129,1,460,11,1,0],
+ ["French Fries",99,1,340,4,0,0],["Veg Grilled Sandwich",139,1,370,10,1,0],
+ ["Oreo Shake",149,1,390,7,0,0],["Masala Chai",49,1,80,2,0,0]],
+r6:[["Egg Biryani",249,0,620,24,3,0],["Paneer Biryani",259,1,600,20,2,0],
+ ["Chicken Tikka",279,0,420,34,2,1],["Seekh Kebab",299,0,460,32,2,1],
+ ["Tandoori Chicken",349,0,560,42,2,0],["Double Ka Meetha",99,1,340,6,0,0],
+ ["Phirni",89,1,240,6,0,0],["Mirchi Ka Salan",79,1,190,4,3,0]],
+r7:[["Jain Khichdi",179,1,390,12,0,1],["Jain Dal Tadka",159,1,330,13,0,0],
+ ["Vegetable Soup",129,1,160,6,1,0],["Fruit Bowl",149,1,210,4,0,0],
+ ["Millet Upma",149,1,320,9,1,0],["Poha",119,1,300,6,1,0],
+ ["Grilled Paneer Salad",279,1,360,22,1,1]],
+r8:[["Rasgulla",99,1,240,5,0,0],["Jalebi",119,1,360,4,0,1],
+ ["Rabri",149,1,330,8,0,0],["Mango Kulfi",129,1,270,6,0,0],
+ ["Hot Chocolate",149,1,290,6,0,0],["Cappuccino",129,1,110,4,0,0],
+ ["Gulab Jamun",89,1,260,4,0,0]]};
+RESTAURANTS.forEach(r=>{if(MENU_EXTRA[r.id])r.menu.push(...MENU_EXTRA[r.id])});
+
 const COUPONS={
  FIRST50:{desc:"50% off up to ₹120",min:199,calc:s=>Math.min(120,Math.round(s*.5))},
  GENIE100:{desc:"₹100 off above ₹499",min:499,calc:()=>100},
@@ -635,51 +677,266 @@ const impl={
 <script>
 /* ============ Rule-based NLU (stand-in for the AI client) ============ */
 /* Understands English + Hinglish phrasing; replies stay in professional English. */
-const NUMWORDS={one:1,two:2,three:3,four:4,five:5,six:6,a:1,an:1,ek:1,do:2,teen:3,chaar:4,paanch:5};
+const NUMWORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,a:1,an:1,
+ ek:1,do:2,teen:3,chaar:4,char:4,paanch:5,panch:5};
+const SPELL_FIX=[["bhatoore","bhature"],["bhatura","bhature"],["bhatooray","bhature"],
+ ["chhola","chole"],["chola","chole"],["chhole","chole"],["biriyani","biryani"],
+ ["biryaani","biryani"],["panir","paneer"],["dosai","dosa"],["maggie","maggi"],
+ ["noodle","noodles"],["lahsun","lehsun"],["lasun","lehsun"],["pyaaz","pyaz"],
+ ["golgappa","pani puri"],["golgappe","pani puri"],["puchka","pani puri"],
+ ["bhookh","bhook"],["bhuk","bhook"],["khilado","khilao"],["mangwa","manga"],
+ ["mangao","manga"],["chahiye","chahiye"],["chaie","chai"],["kaafi","coffee"],
+ ["mithaas","meetha"],["mitha","meetha"],["nashta","nashta"],["naashta","nashta"]];
+function normalizeText(text){
+ let t=" "+text.toLowerCase().replace(/₹/g," rs ").replace(/[^a-z0-9 ]/g," ")+" ";
+ t=t.replace(/\s+/g," ");
+ for(const[a,b]of SPELL_FIX)t=t.split(" "+a+" ").join(" "+b+" ");
+ return t}
+/* alias -> preferred dish names (first that fits veg/budget/sort wins) */
+const DISH_ALIASES=[
+ ["chole bhature",["Chole Bhature"]],["chole",["Chole Bhature"]],["bhature",["Chole Bhature"]],
+ ["rajma chawal",["Rajma Chawal"]],["rajma",["Rajma Chawal"]],
+ ["dal makhani",["Dal Makhani"]],["kadhai paneer",["Kadhai Paneer"]],
+ ["aloo paratha",["Aloo Paratha"]],["paratha",["Aloo Paratha"]],
+ ["masala dosa",["Masala Dosa"]],["dosa",["Masala Dosa","Plain Dosa"]],
+ ["idli",["Idli Sambar"]],["vada pav",["Vada Pav"]],["pav bhaji",["Pav Bhaji"]],
+ ["hakka noodles",["Hakka Noodles"]],["noodles",["Hakka Noodles","Schezwan Noodles"]],
+ ["fried rice",["Veg Fried Rice","Chicken Fried Rice"]],
+ ["manchurian",["Veg Manchurian","Chicken Manchurian"]],
+ ["momos",["Veg Momos","Chicken Momos"]],["dim sum",["Veg Momos"]],
+ ["burger",["Classic Veg Burger","Grilled Chicken Burger"]],
+ ["pizza",["Margherita Pizza","Farm House Pizza"]],
+ ["pasta",["White Sauce Pasta","Red Sauce Pasta"]],
+ ["sandwich",["Grilled Veg Sandwich","Veg Grilled Sandwich"]],
+ ["maggi",["Masala Maggi","Cheese Maggi"]],
+ ["biryani",["Hyderabadi Chicken Biryani","Veg Biryani","Chicken Biryani"]],
+ ["kebab",["Seekh Kebab"]],["tikka",["Chicken Tikka","Paneer Tikka"]],
+ ["lassi",["Sweet Lassi"]],["cold coffee",["Cold Coffee"]],
+ ["coffee",["Filter Coffee","Cold Coffee","Cappuccino"]],["chai",["Masala Chai"]],
+ ["gulab jamun",["Gulab Jamun"]],["jalebi",["Jalebi"]],["rasgulla",["Rasgulla"]],
+ ["samosa",["Samosa"]],["pani puri",["Pani Puri"]],["chaat",["Sprout Chaat","Bhel Puri"]],
+ ["paneer",["Paneer Butter Masala","Kadhai Paneer","Palak Paneer"]],
+ ["butter chicken",["Butter Chicken"]],["naan",["Garlic Naan","Butter Naan"]],
+ ["poha",["Poha"]],["upma",["Upma","Millet Upma"]],["salad",["Grilled Chicken Salad","Grilled Paneer Salad"]],
+ ["soup",["Sweet Corn Soup","Vegetable Soup","Hot and Sour Soup"]],
+ ["fries",["Peri Peri Fries","French Fries"]],["shake",["Oreo Shake"]],
+ ["kulfi",["Kulfi Falooda","Mango Kulfi"]],["khichdi",["Jain Khichdi","Oats Khichdi"]],
+ ["thali",["Satvik Jain Thali"]],["chicken",["Butter Chicken","Chicken Biryani"]],
+ ["egg",["Egg Biryani"]],["mutton",["Mutton Biryani"]],["cake",["Choco Lava Cake","Cheesecake Slice"]],
+ ["ice cream",["Brownie Sundae","Mango Kulfi"]],["falooda",["Kulfi Falooda"]],
+ ["rasmalai",["Rasmalai"]],["brownie",["Brownie Sundae"]],["cheesecake",["Cheesecake Slice"]],
+ ["smoothie",["Green Smoothie"]],["pongal",["Pongal"]],["uttapam",["Onion Uttapam"]],
+ ["vada",["Medu Vada","Vada Pav"]],["raita",["Raita"]],["tiramisu",["Tiramisu"]],
+ ["spring rolls",["Spring Rolls"]],["garlic bread",["Cheese Garlic Bread","Garlic Breadsticks"]],
+ ["chilli paneer",["Chilli Paneer"]],["chilli chicken",["Chilli Chicken"]]];
+const UNAVAILABLE={
+ sushi:["Veg Momos","Hakka Noodles","Spring Rolls"],
+ ramen:["Hakka Noodles","Schezwan Noodles","Sweet Corn Soup"],
+ thai:["Hakka Noodles","Veg Manchurian","Spring Rolls"],
+ korean:["Veg Momos","Schezwan Noodles","Chilli Paneer"],
+ tacos:["Vada Pav","Grilled Veg Sandwich","Paneer Burger"],
+ taco:["Vada Pav","Grilled Veg Sandwich","Paneer Burger"],
+ burrito:["Grilled Veg Sandwich","Paneer Burger","Vada Pav"],
+ mexican:["Grilled Veg Sandwich","Paneer Burger","Peri Peri Fries"],
+ steak:["Seekh Kebab","Tandoori Chicken","Chicken Tikka"],
+ salmon:["Chicken Tikka","Seekh Kebab","Grilled Chicken Salad"],
+ continental:["White Sauce Pasta","Grilled Veg Sandwich","Grilled Chicken Salad"],
+ italian:["White Sauce Pasta","Margherita Pizza","Tiramisu"],
+ lebanese:["Paneer Tikka","Seekh Kebab","Grilled Veg Sandwich"],
+ japanese:["Veg Momos","Hakka Noodles","Spring Rolls"]};
+function levenshtein(a,b){
+ if(Math.abs(a.length-b.length)>2)return 9;
+ const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);
+ for(let j=0;j<=b.length;j++)dp[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+  dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+ return dp[a.length][b.length]}
+function dishOptions(name){ /* every restaurant serving this exact dish */
+ const out=[];RESTAURANTS.forEach(r=>{const m=r.menu.find(x=>x[0]===name);
+  if(m)out.push({r,m})});return out}
+function pickDish(names,ctx){
+ let cands=[];
+ names.forEach((n,i)=>dishOptions(n).forEach(c=>cands.push({...c,pref:i})));
+ if(ctx.vegOnly)cands=cands.filter(c=>c.m[2]);
+ if(ctx.jain){const j=cands.filter(c=>/jain|satvik/i.test(c.m[0]));if(j.length)cands=j}
+ if(!cands.length)return null;
+ const score=c=>{const pref=(c.pref||0)*14;
+  if(ctx.sort==="cheapest")return c.m[1]-c.r.rating*10+pref;
+  if(ctx.sort==="fastest")return c.r.eta*10+c.m[1]/20+pref;
+  if(ctx.budget)return c.m[1]/10-c.r.rating*10+c.r.eta/5+pref;
+  return -(c.r.rating*20)+c.r.eta/3+c.m[1]/30+pref};
+ return cands.sort((a,b)=>score(a)-score(b))[0]}
+function qtyBefore(hay,idx){
+ const before=hay.slice(Math.max(0,idx-26),idx).trim().split(" ").filter(Boolean);
+ for(let i=before.length-1;i>=Math.max(0,before.length-3);i--){
+  const w=before[i];
+  if(/^\d+$/.test(w))return Math.min(20,parseInt(w,10)||1);
+  if(NUMWORDS[w]&&w!=="a"&&w!=="an")return NUMWORDS[w];
+  if(!["plate","plates","piece","pieces","x","of","serving","servings"].includes(w))break}
+ return 1}
 function parseRequest(text){
- const t=" "+text.toLowerCase().replace(/[^a-z0-9₹ ]/g," ")+" ";
- const budgetM=t.match(/(?:under|below|within|max|budget(?: of)?)\s*(?:rs|₹)?\s*(\d{2,5})/)||
-   t.match(/(?:rs|₹)?\s*(\d{2,5})\s*(?:ke andar|tak|ke neeche|se kam)/);
- const vegOnly=/\bveg( only|etarian)?\b/.test(t)&&!/\bnon ?veg\b/.test(t);
- const all=[];RESTAURANTS.forEach(r=>r.menu.forEach(m=>all.push({r,m})));
- all.sort((x,y)=>y.m[0].length-x.m[0].length);
- const found=[];let hay=t;
- for(const pass of[0,1])for(const{r,m}of all){const key=m[0].toLowerCase();
-   const words=key.split(" ");
-   const shorthands=pass===0?[key]:[words.slice(-2).join(" "),words[words.length-1]];
-   for(const s of shorthands){if(s.length<4)continue;
-     const idx=hay.indexOf(" "+s+" ");if(idx<0)continue;
-     if(vegOnly&&!m[2]){hay=hay.replace(" "+s+" "," ");break}
-     const before=hay.slice(Math.max(0,idx-16),idx);
-     const qm=before.match(/(\d+|one|two|three|four|five|six|ek|do|teen|chaar|paanch)\s*$/);
-     const qty=qm?(NUMWORDS[qm[1]]||parseInt(qm[1],10)||1):1;
-     if(!found.some(f=>f.m[0]===m[0]))found.push({r,m,qty});
-     hay=hay.replace(" "+s+" "," ");break}}
- const cuisines=["north indian","south indian","pizza","chinese","burgers","biryani","healthy","desserts","dosa","burger","noodles","dessert","salad","momos"];
- const cuisine=cuisines.find(c=>t.includes(c));
- const couponM=t.match(/\b(first50|genie100|freedel)\b/);
- return{budget:budgetM?parseInt(budgetM[1],10):null,vegOnly,found,cuisine:cuisine||null,
-  coupon:couponM?couponM[1].toUpperCase():null,
-  sort:/\b(cheapest|sasta|sasti|kam daam)\b/.test(t)?"cheapest":
+ const t=normalizeText(text);
+ const budgetM=t.match(/(?:under|below|within|max|budget(?: of)?)\s*(?:rs\s*)?(\d{2,5})/)||
+   t.match(/(?:rs\s*)?(\d{2,5})\s*(?:ke andar|tak|ke neeche|se kam|me|mein)\b/);
+ const budget=budgetM?parseInt(budgetM[1],10):null;
+ const jain=/\b(jain|satvik|bina lehsun|bina pyaz|no onion|no garlic|without onion|without garlic)\b/.test(t);
+ const vegOnly=jain||((/\bveg\b/.test(t)||/\bvegetarian\b/.test(t)||/\bshakahari\b/.test(t))&&!/\bnon veg\b/.test(t));
+ const sort=/\b(cheapest|sasta|sasti|kam daam|budget friendly)\b/.test(t)?"cheapest":
        /\b(fastest|jaldi|quick|quickest)\b/.test(t)?"fastest":
-       /\b(best|top rated|highest rated|acha|accha)\b/.test(t)?"rating":null,
-  spice:/\b(spicy|teekha|teekhi|mirchi)\b/.test(t)&&!/\b(kam|less|no|nahi)\b[^.]*\b(teekha|spicy)\b/.test(t)?"hot":
-        /\b(less spicy|kam teekha|mild|no spice)\b/.test(t)?"mild":null,
-  wantsOrder:/\b(place|confirm|checkout|order it|pay|order kar|order kardo|mangwa|manga de|bhej de)\b/.test(t)&&
-    !/^order \d/.test(text.toLowerCase())&&!found.length,
+       /\b(best|top rated|highest rated|acha|accha|badhiya)\b/.test(t)?"rating":null;
+ const ctx={vegOnly,jain,sort,budget};
+ const peopleM=t.match(/(\d+)\s*(?:logo|log|people|persons|person|jan|members?)\b/);
+ const people=peopleM?parseInt(peopleM[1],10):null;
+ const party=/\b(party|family dinner|family ke liye|dosto ke liye|group)\b/.test(t)||(people&&people>=3);
+ const light=/\b(halka|halki|light|easy to digest|pet kharab|bimar)\b/.test(t);
+ const hungry=/\b(bhook|hungry|starving|kuch khilao|kuch khana hai|khana khana hai|pet me chuhe)\b/.test(t);
+ const orderVerb=/\b(manga|order|khilao|bhej|le aa|lao|mangwa)\b/.test(t);
+ const breakfast=/\b(nashta|breakfast|subah ka khana|morning)\b/.test(t);
+ const dessert=/\b(meetha|dessert|sweet|mithai)\b/.test(t);
+ const street=/\b(street food|chaat wala|thela)\b/.test(t);
+
+ /* --- dish matching: exact names, then aliases, then fuzzy keywords --- */
+ const found=[];let hay=t;
+ const addFound=(names,idx)=>{
+  const pick=pickDish(names,ctx);if(!pick)return false;
+  if(found.some(f=>f.m[0]===pick.m[0]))return true;
+  found.push({r:pick.r,m:pick.m,qty:qtyBefore(t,idx),pos:idx});
+  return true};
+ const allNames=[...new Set(RESTAURANTS.flatMap(r=>r.menu.map(m=>m[0])))]
+  .sort((a,b)=>b.length-a.length);
+ for(const name of allNames){
+  const key=" "+name.toLowerCase()+" ",idx=hay.indexOf(key);
+  if(idx<0)continue;
+  if(vegOnly&&!dishOptions(name).some(c=>c.m[2])){hay=hay.replace(key," ");continue}
+  if(addFound([name],idx))hay=hay.replace(key," ")}
+ const aliases=DISH_ALIASES.slice().sort((a,b)=>b[0].length-a[0].length);
+ for(const[alias,names]of aliases){
+  const key=" "+alias+" ",idx=hay.indexOf(key);
+  if(idx<0)continue;
+  if(addFound(names,idx))hay=hay.replace(key," ")}
+ /* fuzzy: misspelt dish keywords, e.g. "bhature" typed as "bhatoore" */
+ const keywords={};
+ allNames.forEach(n=>n.toLowerCase().split(" ").forEach(w=>{
+  if(w.length>=5)(keywords[w]=keywords[w]||[]).push(n)}));
+ const FUZZY_STOP=new Set(("sasta sasti halka halki manga mangao chinese italian punjabi "+
+  "bhook khana khilao meetha nashta party family dinner lunch offers offer coupon "+
+  "restaurant jaldi wala wali best rated cheapest fastest budget veg vegetarian "+
+  "please mujhe chahiye karna hai hoga milega kitne kitna price order").split(" "));
+ for(const tok of hay.trim().split(" ").filter(Boolean)){
+  if(tok.length<5||NUMWORDS[tok]||FUZZY_STOP.has(tok))continue;
+  let best=null,bestD=9;
+  for(const kw of Object.keys(keywords)){
+   if(kw[0]!==tok[0])continue;
+   const d=levenshtein(tok,kw);
+   if(d<bestD){bestD=d;best=kw}}
+  const limit=tok.length<=6?1:2;
+  if(best&&bestD>0&&bestD<=limit){
+   const idx=t.indexOf(" "+tok+" ");
+   if(addFound(keywords[best],idx))hay=hay.replace(" "+tok+" "," ")}}
+ found.sort((a,b)=>a.pos-b.pos);
+ /* one-restaurant cart: prefer the restaurant covering most requested dishes */
+ if(found.length>1){
+  const cover=RESTAURANTS.map(r=>({r,n:found.filter(f=>r.menu.some(m=>m[0]===f.m[0])).length}))
+   .sort((a,b)=>b.n-a.n||b.r.rating-a.r.rating);
+  if(cover[0].n>1)found.forEach(f=>{
+   const m=cover[0].r.menu.find(x=>x[0]===f.m[0]);
+   if(m){f.r=cover[0].r;f.m=m}})}
+
+ const cuisineMap=[["north indian","North Indian"],["punjabi","North Indian"],
+  ["south indian","South Indian"],["chinese","Chinese"],["pizza","Pizza"],
+  ["burger","Burgers"],["biryani","Biryani"],["healthy","Healthy"],
+  ["dessert","Desserts"],["italian","Pizza"],["street food","North Indian"]];
+ const cuisineHit=cuisineMap.find(([k])=>t.includes(" "+k+" ")||t.includes(k));
+ const couponM=t.match(/\b(first50|genie100|freedel)\b/);
+
+ /* --- occasions / moods when no specific dish was named --- */
+ let suggest=null,combo=false,unknown=null,clarify=false;
+ if(!found.length){
+  if(party&&(people||budget))combo=true;
+  else if(jain)suggest={type:"jain",
+   message:"For Jain / no onion-garlic, these are the safest light options nearby:",
+   dishes:["Jain Khichdi","Jain Dal Tadka","Satvik Jain Thali","Jain Masala Dosa"]};
+  else if(breakfast&&orderVerb){
+   const pick=pickDish(["Masala Dosa","Aloo Paratha","Idli Sambar"],ctx);
+   if(pick)found.push({r:pick.r,m:pick.m,qty:1})}
+  else if(breakfast)suggest={type:"breakfast",
+   message:"Good morning options — fresh, light and quick:",
+   dishes:["Masala Dosa","Idli Sambar","Aloo Paratha","Poha"]};
+  else if(dessert)suggest={type:"dessert",
+   message:"Something sweet coming up — these are the favourites nearby:",
+   dishes:["Gulab Jamun","Jalebi","Brownie Sundae","Kulfi Falooda","Rasmalai"]};
+  else if(street)suggest={type:"street",
+   message:"Street-food mood noted. These are the best nearby:",
+   dishes:["Vada Pav","Pav Bhaji","Pani Puri","Samosa","Bhel Puri"]};
+  else if(hungry&&(sort==="cheapest"||budget||orderVerb)){
+   const pick=pickDish(sort==="cheapest"||budget?["Rajma Chawal","Chole Bhature","Masala Dosa"]
+    :light?["Idli Sambar","Jain Khichdi"]:["Chole Bhature","Rajma Chawal"],ctx);
+   if(pick)found.push({r:pick.r,m:pick.m,qty:1})}
+  else if(light)suggest={type:"light",
+   message:"Keeping it light — easy-on-the-stomach options:",
+   dishes:["Idli Sambar","Jain Khichdi","Vegetable Soup","Curd Rice"]};
+ }
+ if(!found.length&&!suggest&&!combo){
+  const stop=new Set(("order please mujhe mera meri ke liye kuch khana hai khilao manga de do " +
+   "find show near me restaurant restaurants best under budget veg only pure dinner lunch " +
+   "aaj today chahiye wala wali kar kardo bhej lao la do ek plate").split(" "));
+  const words=t.trim().split(" ").filter(w=>w.length>=3&&!stop.has(w)&&!/^\d+$/.test(w));
+  const knownBad=words.find(w=>UNAVAILABLE[w]);
+  if(knownBad)unknown={text:knownBad,alternatives:UNAVAILABLE[knownBad]};
+  else if(words.length&&!cuisineHit&&!sort&&!vegOnly&&!budget&&
+    !/\b(offer|coupon|discount|deal|track|status|reorder|cart|menu|hello|hi|hey|thanks|thank|restaurant|jaldi|best|sasta|vegetarian|food|dinner|lunch|payment|delivery|price|kitne|milega|suggest|recommend)\b/.test(t)){
+   /* closest available dishes by spelling, else popular alternatives */
+   const scored=allNames.map(n=>{
+     const d=Math.min(...n.toLowerCase().split(" ").map(kw=>
+       Math.min(...words.map(w=>levenshtein(w,kw)))));
+     return{n,d}}).sort((a,b)=>a.d-b.d);
+   const alts=scored.filter(x=>x.d<=3).slice(0,3).map(x=>x.n);
+   unknown={text:words.join(" "),
+    alternatives:alts.length?alts:["Chole Bhature","Masala Dosa","Veg Biryani"]}}
+  else if(/\b(kuch|khana|food|eat|dinner|lunch)\b/.test(t)&&!cuisineHit&&!budget&&!sort&&!vegOnly)clarify=true}
+ const raw=text.trim().toLowerCase();
+ const greeting=/^(hi+|hello+|hey+|namaste|namaskar|kaise ho|kaisa hai|good (morning|afternoon|evening)|yo|hola)\b/.test(raw)&&!found.length;
+ const gibberish=!found.length&&!suggest&&!combo&&
+   (raw.replace(/[^a-z]/g,"").length<=3||
+    (words=>words.length>0&&words.every(w=>!/^[a-z]*[aeiou][a-z]*$/.test(w)||w.length<=2))
+     (t.trim().split(" ").filter(Boolean)));
+ return{budget,vegOnly,jain,light,people,party,combo,suggest,unknown,clarify,greeting,gibberish,
+  capability:/\b(kya kar sakte|what can you do|tum kaun|who are you|help me|madad)\b/.test(t),
+  howOrder:/\b(kaise order|how (do i|to) order|order kaise|process kya)\b/.test(t),
+  deliveryQ:/\b(delivery kitni|kitni der|how long|delivery time|time lagega|kab tak aayega)\b/.test(t),
+  paymentQ:/\b(payment|pay kaise|paise kaise|upi|card chalega|cash chalega)\b/.test(t),
+  bestRest:/\b(best restaurant|sabse best|sabse acha restaurant|top restaurant|konsa restaurant best)\b/.test(t),
+  whatToEat:/\b(aaj kya khau|kya khau|what should i eat|kuch suggest|suggest kar|recommend)\b/.test(t),
+  thanks:/\b(thank|shukriya|dhanyavad|great|awesome|badhiya kaam)\b/.test(t)&&!found.length,
+  bye:/\b(bye|alvida|see you|good night|chalta hu|chalti hu)\b/.test(t),
+  priceQ:/\b(kitne ka|kitne ki|kitna hai|price|rate kya|daam)\b/.test(t),
+  availQ:/\b(milega|milegi|hai kya|available|milta hai|milti hai)\b/.test(t),
+  compare:/\b(sasta wala ya|best rated wala|compare|konsa better|kaun sa better|ya phir)\b/.test(t),
+  followUp:/\b(dusra wala|dusri wali|second one|pehla wala|pehli wali|first one|teesra wala|third one)\b/.test(t)
+    ?( /dusra|dusri|second/.test(t)?1:/teesra|third/.test(t)?2:0):null,
+  addOneMore:/\b(ek aur add|aur ek|one more|ek aur dal|ek aur daal)\b/.test(t),
+  removeThis:/\b(ye wala hata|ye hata|hata de|remove this|ye nahi chahiye)\b/.test(t),
+  totalQ:/\b(total kitna|kitna hua|bill kitna|total bata)\b/.test(t),
+  applyBestCoupon:/\b(coupon laga|coupon apply|discount laga|offer laga)\b/.test(t),
+  found,cuisine:cuisineHit?cuisineHit[1]:null,
+  coupon:couponM?couponM[1].toUpperCase():null,sort,
+  spice:/\b(spicy|teekha|teekhi|mirchi)\b/.test(t)&&!/\b(kam|less|no|nahi|bina)\b[^.]*\b(teekha|spicy|mirchi)\b/.test(t)?"hot":
+        /\b(less spicy|kam teekha|mild|no spice|bina mirchi)\b/.test(t)?"mild":null,
+  wantsOrder:/\b(place|confirm|checkout|order it|pay|order kar|order kardo|place my order)\b/.test(t)&&!found.length,
   wantsTrack:/\b(track|where is|status|eta|kahan|kab aayega|kab ayega)\b/.test(t),
   wantsReorder:/\breorder\b|same as (last|before)|repeat|phir se wahi|wahi wala/.test(t),
   wantsOffers:/\b(offer|coupon|discount|deal)s?\b/.test(t),
-  wantsCart:/\b(what'?s in my cart|my cart|cart me kya|cart dikha|show cart)\b/.test(t),
+  wantsCart:/\b(what s in my cart|my cart|cart me kya|cart dikha|show cart)\b/.test(t),
   wantsClear:/\b(clear|empty) (my )?cart\b|cart (khali|saaf) kar/.test(t),
   wantsRemove:/\b(remove|hata|nikal|delete)\b/.test(t),
   wantsMenu:/\bmenu\b/.test(t),
-  wantsSearch:/\b(find|search|show|near|restaurant|hungry|eat|food|bhook|khana|kuch kha)\b/.test(t)}}
+  wantsSearch:/\b(find|search|show|near|restaurant|hungry|eat|food|bhook|khana|dinner|lunch|kuch kha)\b/.test(t)}}
 </script>
 
 <script>
 /* ============ Swiss Minimalist UI ============ */
 let currentView="home",busy=false,pendingReorder=null;
+let lastSuggestions=[],lastRestaurants=[],gibberishCount=0;
 let discQuery="",discVeg=false,discRating=false,discBudget=false,discFast=false,menuCat="Recommended";
 let trackStart=0,trackDur=75000,deliveredMsg=false;
 const TRACK_STEPS=["Order Confirmed","Preparing","Picked Up","On the Way","Delivered"];
@@ -787,6 +1044,7 @@ function restCard(r){
   '<div class="rfoot"><span class="rate">★ '+r.rating+'</span>'+
   '<button class="btn small" onclick="openMenu(\''+r.id+'\')">View Menu</button></div></div></article>'}
 function addRestCards(list){
+ lastRestaurants=list.map(r=>r.id);
  const d=document.createElement("div");d.className="chatcards";
  d.innerHTML=list.map(restCard).join("");$("chat").appendChild(d);scrollChat()}
 
@@ -959,12 +1217,80 @@ const DESC={
  "Kulfi Falooda":"Dense kulfi with rose falooda and basil seeds.",
  "Cheesecake Slice":"Baked New York cheesecake, biscuit base.",
  "Rasmalai":"Soft chenna discs in saffron milk."};
+
+Object.assign(DESC,{
+ "Chole Bhature":"Fluffy bhature with spicy Amritsari chole and pickled onions.",
+ "Rajma Chawal":"Kidney beans in a homestyle gravy over steamed rice.",
+ "Kadhai Paneer":"Paneer tossed with capsicum, onions and crushed spices.",
+ "Palak Paneer":"Paneer simmered in a smooth spinach gravy.",
+ "Paneer Tikka":"Char-grilled paneer with peppers and mint chutney.",
+ "Aloo Paratha":"Whole-wheat paratha stuffed with spiced potato, served with curd.",
+ "Vada Pav":"Mumbai's favourite — spiced potato vada in a soft pav.",
+ "Pav Bhaji":"Buttery mashed vegetables with toasted pav.",
+ "Samosa":"Crisp pastry with a spiced potato-pea filling.",
+ "Pani Puri":"Crisp puris with tangy mint water and potato.",
+ "Bhel Puri":"Puffed rice tossed with chutneys, onion and sev.",
+ "Sweet Lassi":"Thick, creamy Punjabi lassi with a malai top.",
+ "Masala Chai":"Kadak chai brewed with ginger and spices.",
+ "Satvik Jain Thali":"No onion, no garlic — dal, sabzi, roti, rice and sweet.",
+ "Plain Dosa":"Crisp golden dosa with sambar and coconut chutney.",
+ "Rava Dosa":"Lacy semolina dosa with onions and green chillies.",
+ "Set Dosa":"Soft, spongy dosas served with vegetable sagu.",
+ "Poha":"Flattened rice with peanuts, curry leaves and lemon.",
+ "Upma":"Semolina cooked with vegetables and curry leaves.",
+ "Lemon Rice":"Tangy rice with peanuts and curry leaves.",
+ "Curd Rice":"Cooling curd rice with a mustard tadka.",
+ "Bisi Bele Bath":"Hot lentil-rice with vegetables and ghee.",
+ "Kesari Bath":"Saffron semolina sweet with cashews and raisins.",
+ "Jain Masala Dosa":"Dosa with Jain potato masala — no onion or garlic.",
+ "White Sauce Pasta":"Penne in a creamy cheese sauce with herbs.",
+ "Red Sauce Pasta":"Penne in a tangy tomato-basil sauce.",
+ "Grilled Veg Sandwich":"Triple-layer sandwich with mint chutney and vegetables.",
+ "Cheese Garlic Bread":"Garlic bread loaded with molten cheese.",
+ "Tiramisu":"Coffee-soaked layers with mascarpone cream.",
+ "Cappuccino":"Espresso with steamed milk and foam.",
+ "Veg Momos":"Steamed vegetable dumplings with spicy chutney.",
+ "Fried Veg Momos":"Crisp-fried momos with a juicy vegetable filling.",
+ "Veg Manchurian":"Vegetable dumplings in a garlicky soy sauce.",
+ "Schezwan Noodles":"Fiery schezwan-tossed noodles with vegetables.",
+ "Chilli Chicken":"Crisp chicken tossed with chillies and peppers.",
+ "Sweet Corn Soup":"Light, comforting corn soup.",
+ "Hot and Sour Soup":"Peppery, tangy Indo-Chinese soup.",
+ "Chicken Fried Rice":"Smoky wok rice with chicken and egg.",
+ "Chicken Hakka Noodles":"Wok noodles with chicken and crunchy vegetables.",
+ "Aloo Tikki Burger":"Crisp aloo tikki, mint mayo, soft bun.",
+ "Paneer Burger":"Spiced paneer patty with cheese and house sauce.",
+ "Masala Maggi":"Street-style masala noodles, extra spicy.",
+ "Cheese Maggi":"Maggi loaded with molten cheese.",
+ "French Fries":"Golden, salted, crisp outside and fluffy inside.",
+ "Veg Grilled Sandwich":"Grilled sandwich with vegetables and mint chutney.",
+ "Oreo Shake":"Cookies-and-cream thickshake.",
+ "Egg Biryani":"Dum basmati layered with spiced eggs.",
+ "Paneer Biryani":"Dum basmati with paneer and whole spices.",
+ "Chicken Tikka":"Char-grilled chicken tikka with mint chutney.",
+ "Seekh Kebab":"Smoky minced-meat kebabs from the tandoor.",
+ "Tandoori Chicken":"Overnight-marinated chicken, clay-oven roasted.",
+ "Double Ka Meetha":"Hyderabadi bread pudding with rabri and nuts.",
+ "Phirni":"Chilled ground-rice pudding in an earthen bowl.",
+ "Mirchi Ka Salan":"Tangy chilli and peanut curry, biryani's best friend.",
+ "Jain Khichdi":"Moong dal khichdi, no onion or garlic, with ghee.",
+ "Jain Dal Tadka":"Yellow dal with a ghee tadka — Jain style.",
+ "Vegetable Soup":"Light mixed-vegetable soup with herbs.",
+ "Fruit Bowl":"Seasonal fresh fruits, cut to order.",
+ "Millet Upma":"Foxtail millet upma with vegetables.",
+ "Grilled Paneer Salad":"Grilled paneer over greens with a lemon dressing.",
+ "Rasgulla":"Soft, spongy chenna balls in light syrup.",
+ "Jalebi":"Crisp, syrup-soaked jalebis, served warm.",
+ "Rabri":"Slow-reduced sweetened milk with nuts.",
+ "Mango Kulfi":"Dense kulfi with real Alphonso mango.",
+ "Hot Chocolate":"Rich, thick hot chocolate with cocoa."});
+
 function categoryOf(m){
  const n=m[0].toLowerCase();
- if(/naan|breadstick/.test(n))return"Breads";
- if(/coffee|smoothie/.test(n))return"Beverages";
- if(/cake|jamun|kulfi|rasmalai|brownie|cheesecake|sundae|falooda/.test(n))return"Desserts";
- if(/rolls|momos|65|chaat|vada|fries|raita|idli|pongal/.test(n))return"Starters";
+ if(/naan|breadstick|paratha/.test(n))return"Breads";
+ if(/coffee|smoothie|lassi|chai|cappuccino|shake|hot chocolate/.test(n))return"Beverages";
+ if(/cake|jamun|kulfi|rasmalai|brownie|cheesecake|sundae|falooda|jalebi|rasgulla|rabri|meetha|phirni|kesari|tiramisu/.test(n))return"Desserts";
+ if(/rolls|momos|65|chaat|vada|fries|raita|idli|pongal|samosa|pani puri|bhel|kebab|tikka|soup|salan/.test(n))return"Starters";
  return"Main Course"}
 function openMenu(id){openMenuId=id;menuCat="Recommended";renderMenu();go("menu")}
 function qtyInCart(restId,name){return cart.restaurantId===restId?(cart.items[name]||0):0}
@@ -1323,8 +1649,147 @@ async function summariseCart(extra,opts){opts=opts||{};
   (t.subtotal<499?'<div style="margin-top:6px;color:#777">Add '+money(499-t.subtotal)+' more for free delivery.</div>':"")+
   '<div class="actions"><button class="btn small" onclick="userSay(\'place my order\')">Place order · '+money(t.total)+'</button>'+
   '<button class="btn ghost small" onclick="go(\'cart\')">View cart</button></div>',"bot")}
+
+function dishButtons(names){
+ const picks=names.map(n=>pickDish([n],{vegOnly:false})).filter(Boolean);
+ lastSuggestions=picks.map(x=>x.m[0]);
+ if(!picks.length)return"";
+ return '<div class="actions" style="flex-wrap:wrap">'+picks.map(({r,m})=>
+  '<button class="btn ghost small" onclick="userSay(\'order '+esc(m[0]).replace(/'/g,"\\'")+'\')">'+
+  esc(m[0])+' · '+money(m[1])+' · '+esc(r.name)+' ★'+r.rating+'</button>').join("")+'</div>'}
+async function handleSuggest(p){
+ await callTool("search_restaurants",{...(p.vegOnly||p.jain?{veg_only:true}:{}),
+  ...(p.suggest.type==="dessert"?{query:"Desserts"}:{})});
+ addMsg(p.suggest.message+dishButtons(p.suggest.dishes)+
+  '<div style="margin-top:8px;color:#777">Tap one and I will add it to your cart, or name any dish you like.</div>',"bot")}
+async function handleCombo(p){
+ const people=p.people||4,budget=p.budget||1500;
+ const plan=p.vegOnly
+  ?{rest:"r1",items:[["Paneer Butter Masala",Math.ceil(people/2)],
+     ["Dal Makhani",Math.max(1,Math.ceil(people/3))],["Garlic Naan",people],
+     ["Sweet Lassi",Math.min(people,4)]]}
+  :{rest:"r6",items:[["Hyderabadi Chicken Biryani",Math.ceil(people/2)],
+     ["Veg Biryani",1],["Chicken 65",1],["Gulab Jamun",2]]};
+ const r=findRest(plan.rest);
+ addMsg("Party mode — building a meal for <b>"+people+" people</b> within <b>"+money(budget)+"</b>.","bot");
+ await callTool("search_restaurants",{query:r.cuisine,...(p.vegOnly?{veg_only:true}:{})});
+ await callTool("get_menu",{restaurant_id:r.id},
+  "Chose "+r.name+" (★"+r.rating+" · "+r.eta+" min · "+r.area+")");
+ for(const[name,qty]of plan.items){
+  const m=r.menu.find(x=>x[0]===name);
+  if(m&&cartSubtotal()+m[1]*qty<=budget*1.05)
+   await callTool("add_to_cart",{restaurant_id:r.id,item_name:name,quantity:qty})}
+ await callTool("check_offers",{subtotal:cartSubtotal()});
+ const bc=bestCoupon(cartSubtotal());if(bc)await callTool("apply_coupon",{code:bc});
+ await summariseCart("",{budget,
+  why:"A sharing combo for "+people+" — mains, a starter/side and something sweet."})}
+async function handleUnknown(p){
+ await callTool("search_restaurants",{query:p.unknown.text});
+ addMsg("Honest answer: <b>"+esc(p.unknown.text)+"</b> is not on any nearby menu in this demo, so I cannot order it. "+
+  "Closest available alternatives:"+dishButtons(p.unknown.alternatives)+
+  '<div class="actions"><button class="btn ghost small" onclick="go(\'discover\')">Browse all restaurants</button></div>',"bot")}
+function handleClarify(){
+ addMsg("Sure — what are you in the mood for?"+
+  '<div class="actions" style="flex-wrap:wrap">'+
+  ["Order dinner under ₹500","Find pure vegetarian food","Kuch chinese khana hai",
+   "Meetha khana hai","Nashta manga de","Sabse sasta khana dikha"]
+   .map(q=>'<button class="btn ghost small" onclick="userSay(\''+q.replace(/'/g,"\\'")+'\')">'+q+'</button>').join("")+
+  '</div><div style="margin-top:8px;color:#777">Or just name a dish — chole bhature, rajma chawal, momos, anything.</div>',"bot")}
+
+
+const CHIPS=["Order dinner under ₹500","Find pure vegetarian food","Kuch chinese khana hai","Meetha khana hai"];
+function chipRow(list){
+ return '<div class="actions" style="flex-wrap:wrap">'+(list||CHIPS).map(q=>
+  '<button class="btn ghost small" onclick="userSay(\''+q.replace(/'/g,"\\'")+'\')">'+q+'</button>').join("")+'</div>'}
+async function handleConversation(p,text){
+ if(p.greeting){
+  addMsg("Hey! Good to see you. What are you craving today?"+chipRow(),"bot");return true}
+ if(p.thanks){addMsg("Anytime. Hungry again later? Just tell me a dish and I will handle the rest.","bot");return true}
+ if(p.bye){addMsg("Bye for now — your cart and favourites will be right here when you return.","bot");return true}
+ if(p.capability){
+  addMsg("I order food for you through MCP tools: I search restaurants, read menus, build your cart, apply the best coupon, place the order and track it live. Just name a dish, cuisine or budget — English or Hinglish."+chipRow(),"bot");return true}
+ if(p.howOrder){
+  addMsg("Simple: tell me what you want, like <b>\"2 butter chicken under ₹900\"</b>. I will build the cart, apply the best coupon, and show you the total — you tap Place Order. That is it.","bot");return true}
+ if(p.paymentQ){
+  addMsg("Payment here is simulated for the demo — UPI, card and cash on delivery are all shown at checkout, but no real money moves.","bot");return true}
+ if(p.deliveryQ&&!currentOrder){
+  const fast=RESTAURANTS.slice().sort((a,b)=>a.eta-b.eta)[0];
+  addMsg("Most restaurants here deliver in <b>19–38 minutes</b>. Fastest right now: <b>"+esc(fast.name)+"</b> at about "+fast.eta+" min. Order something and I will track it live.","bot");
+  addRestCards([fast]);return true}
+ if(p.bestRest){
+  const top=RESTAURANTS.slice().sort((a,b)=>b.rating-a.rating)[0];
+  addMsg("The best rated nearby is <b>"+esc(top.name)+"</b> — ★"+top.rating+", "+esc(top.cuisine)+", "+top.eta+" min, "+money(top.price2)+" for two.","bot");
+  addRestCards([top]);return true}
+ if(p.whatToEat){
+  const h=new Date().getHours();
+  const plan=h<11?["Breakfast time — something fresh and light:",["Masala Dosa","Aloo Paratha","Idli Sambar","Poha"]]
+   :h<16?["Lunch time — a proper meal:",["Rajma Chawal","Hyderabadi Chicken Biryani","Paneer Butter Masala","Chole Bhature"]]
+   :h<19?["Evening snacks o'clock:",["Vada Pav","Veg Momos","Masala Maggi","Pav Bhaji"]]
+   :["Dinner time — go for a favourite:",["Butter Chicken","Paneer Butter Masala","Hyderabadi Chicken Biryani","Hakka Noodles"]];
+  addMsg(plan[0]+dishButtons(plan[1]),"bot");return true}
+ if(p.compare){
+  const cheap=pickDish(["Rajma Chawal","Chole Bhature","Masala Dosa"],{sort:"cheapest"});
+  const best=pickDish(["Hyderabadi Chicken Biryani","Masala Dosa"],{});
+  addMsg("Trade-off is simple: <b>sasta wala</b> saves money, <b>best rated wala</b> tastes more reliable. "+
+   "Cheapest filling option: "+esc(cheap.m[0])+" "+money(cheap.m[1])+" at "+esc(cheap.r.name)+". "+
+   "Best rated pick: "+esc(best.m[0])+" at "+esc(best.r.name)+" ★"+best.r.rating+"."+
+   dishButtons([cheap.m[0],best.m[0]]),"bot");return true}
+ if(p.priceQ&&p.found.length){
+  const f=p.found[0];
+  addMsg("<b>"+esc(f.m[0])+"</b> is "+money(f.m[1])+" at <b>"+esc(f.r.name)+"</b> (★"+f.r.rating+", "+f.r.eta+" min)."+
+   dishButtons([f.m[0]]),"bot");return true}
+ if(p.availQ&&(p.found.length||p.cuisine)){
+  if(p.found.length){const f=p.found[0];
+   addMsg("Yes, <b>"+esc(f.m[0])+"</b> is available at <b>"+esc(f.r.name)+"</b> for "+money(f.m[1])+"."+
+    dishButtons([f.m[0]]),"bot")}
+  else{const res=await callTool("search_restaurants",{query:p.cuisine});
+   addMsg("Yes — "+res.count+" option"+(res.count>1?"s":"")+" nearby. Here are the best:","bot");
+   addRestCards(res.restaurants.slice(0,3).map(x=>findRest(x.id)))}
+  return true}
+ if(p.followUp!=null){
+  const name=lastSuggestions[p.followUp];
+  if(name){await handle("order "+name);return true}
+  const rid=lastRestaurants[p.followUp];
+  if(rid){openMenu(rid);addMsg("Opening that menu for you.","bot");return true}
+  addMsg("Which one do you mean? Tell me a dish name and I will get it."+chipRow(),"bot");return true}
+ if(p.addOneMore){
+  const names=Object.keys(cart.items);
+  if(names.length){const n=names[names.length-1];
+   await callTool("add_to_cart",{restaurant_id:cart.restaurantId,item_name:n,quantity:1});
+   await summariseCart("Added one more "+esc(n)+". ")}
+  else addMsg("Your cart is empty — tell me a dish first and I will add it.","bot");
+  return true}
+ if(p.removeThis){
+  const names=Object.keys(cart.items);
+  if(names.length){const n=names[names.length-1];delete cart.items[n];
+   if(!Object.keys(cart.items).length){cart.restaurantId=null;appliedCoupon=null}
+   renderCart();renderMenu();renderNav();
+   if(cartCount())await summariseCart("Removed "+esc(n)+". ");
+   else addMsg("Removed "+esc(n)+". Your cart is empty now — craving something else?"+chipRow(),"bot")}
+  else addMsg("Nothing to remove — your cart is already empty.","bot");
+  return true}
+ if(p.totalQ){
+  if(cartCount())await summariseCart("");
+  else addMsg("Your cart is empty, so the total is ₹0. Tell me a dish and I will build your order.","bot");
+  return true}
+ if(p.applyBestCoupon){
+  if(!cartCount()){addMsg("Add something to your cart first, then I will apply the best coupon automatically.","bot");return true}
+  await callTool("check_offers",{subtotal:cartSubtotal()});
+  const bc=bestCoupon(cartSubtotal());
+  if(bc){await callTool("apply_coupon",{code:bc});await summariseCart("")}
+  else addMsg("No coupon is eligible yet — add a little more and I will apply one.","bot");
+  return true}
+ if(p.gibberish){
+  gibberishCount++;
+  const lines=["I didn't catch that — tell me a dish, cuisine or budget and I'll find it.",
+   "Hmm, that one went over my head. Name a dish — chole bhature, momos, biryani?",
+   "Still not sure what you mean. Try a cuisine, a dish, or a budget like \"under ₹500\"."];
+  addMsg(lines[Math.min(gibberishCount-1,lines.length-1)]+chipRow(),"bot");return true}
+ return false}
+
 async function handle(text){
  const p=parseRequest(text);
+ if(await handleConversation(p,text))return;
  if(p.wantsClear){cart={restaurantId:null,items:{}};appliedCoupon=null;renderCart();renderMenu();renderNav();
    addMsg("Cart cleared. What are you craving instead?","bot");return}
  if(p.wantsRemove&&p.found.length){
@@ -1368,9 +1833,15 @@ async function handle(text){
      " via "+esc(pay.replace(/_/g," "))+" (simulated) · arriving in ~"+res.eta_min+" min"+(sched?", "+esc(sched):"")+
      '.<div class="actions"><button class="btn small" onclick="go(\'orders\')">Track it live</button></div>',"bot");
    toast("Order "+res.order_id+" confirmed");return}
+ if(p.combo){await handleCombo(p);return}
+ if(p.suggest){await handleSuggest(p);return}
+ if(p.unknown){await handleUnknown(p);return}
+ if(p.clarify){handleClarify();return}
  if(p.found.length){
    const counts={};p.found.forEach(f=>counts[f.r.id]=(counts[f.r.id]||0)+1);
-   const restId=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+   const restId=Object.entries(counts).sort((a,b)=>b[1]-a[1]||
+     Math.min(...p.found.filter(f=>f.r.id===a[0]).map(f=>f.pos))-
+     Math.min(...p.found.filter(f=>f.r.id===b[0]).map(f=>f.pos)))[0][0];
    const r=findRest(restId),mine=p.found.filter(f=>f.r.id===restId),skipped=p.found.filter(f=>f.r.id!==restId);
    await callTool("search_restaurants",{query:p.cuisine||mine[0].m[0],...(p.vegOnly?{veg_only:true}:{})});
    await callTool("get_menu",{restaurant_id:restId},
@@ -1379,8 +1850,13 @@ async function handle(text){
    await callTool("check_offers",{subtotal:cartSubtotal()});
    const bc=bestCoupon(cartSubtotal());if(bc)await callTool("apply_coupon",{code:bc});
    let note="";
-   if(skipped.length)note="Note: "+skipped.map(f=>esc(f.m[0])).join(", ")+" is from another restaurant, so I kept this order to "+esc(r.name)+" only. ";
-   if(p.vegOnly)note+="Pure vegetarian filter applied. ";
+   if(skipped.length){
+     const sub=r.menu.find(m=>m[6]&&!mine.some(f=>f.m[0]===m[0]));
+     note="Note: "+skipped.map(f=>esc(f.m[0])).join(", ")+" is from another restaurant, and a cart can hold one restaurant only, so I kept this order to "+esc(r.name)+". "+
+      (sub?"Closest add-on from here: "+dishButtons([sub[0]]):"")}
+   if(p.jain)note+="Jain / no onion-garlic preference noted. ";
+   else if(p.vegOnly)note+="Pure vegetarian filter applied. ";
+   if(p.light)note+="Keeping it light, as asked. ";
    if(p.spice==="hot")note+="Noted: extra spicy. ";
    if(p.spice==="mild")note+="Noted: keep it mild. ";
    await summariseCart(note,{budget:p.budget,
@@ -1422,7 +1898,7 @@ async function handle(text){
    addMsg("Tell me what to order, e.g. <b>\"2 butter chicken and naan under ₹900\"</b> — or open a menu above."+
     '<div class="actions"><button class="btn small" onclick="openMenu(\''+top.id+'\')">View '+esc(top.name)+' menu</button>'+
     '<button class="btn ghost small" onclick="go(\'discover\')">See all restaurants</button></div>',"bot");return}
- addMsg("I can order food for you through MCP tools. Try:<br>• <b>\"Order 2 butter chicken and naan under ₹900\"</b><br>• <b>\"Find pure vegetarian food\"</b><br>• <b>\"Sabse sasta khana dikha\"</b> (cheapest), <b>\"jaldi wala restaurant\"</b> (fastest)<br>• <b>\"Show today's best offers\"</b>, <b>\"what's in my cart\"</b>, <b>\"reorder\"</b>, <b>\"track my order\"</b>","bot")}
+ handleClarify()}
 async function userSay(text){if(busy||!text.trim())return;busy=true;
  go("home");addMsg(esc(text),"user");typing(true);
  try{await handle(text)}catch(e){addMsg("Something went wrong: "+esc(e.message),"bot")}

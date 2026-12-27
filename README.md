@@ -12,7 +12,7 @@ Open **`index.html`** in any browser (or the live GitHub Pages link). No build s
 
 - Type natural requests in English or Hinglish: *"2 butter chicken manga de, 900 ke andar"*, *"veg only dosa under 300"*, *"sabse sasta khana dikha"* (cheapest), *"jaldi wala restaurant"* (fastest), *"what's in my cart"*, *"remove naan"*, *"reorder"*, *"track my order"*.
 - Every action appears as a visible **MCP tool-call card** with the tool name, JSON arguments and JSON result — exactly what a real MCP client would send and receive.
-- The demo is **map-first, like a ride-hailing app**: restaurants are rating pins (★) on a stylised street map, a delivery-location pill and an **"Ask AI to order food…"** search bar sit on top, and a draggable bottom sheet lists restaurants as selectable rows (rating, ETA, price-for-two where a cab app shows the fare). Searching in the AI bar runs the MCP tool flow in the sheet — tool-call cards, fare-style bill breakdown, coupon, place order. After ordering, the map draws the live route from the restaurant pin to you, the rider moves along it, and the sheet becomes a trip card: live ETA countdown, status steps, restaurant card with rating, cancel-before-pickup and star rating. Menus (veg dots, nutrition, ADD steppers), favourites, order history/reorder, **MCP Tool Registry** (manifest + copyable MCP config + tool-call log export) and **Server Code** are one tap away.
+- The demo is a **chat-first, Swiss Minimalist** product UI: a left sidebar (Home, Discover, Cart, Orders, Profile, plus MCP Activity and Tool Registry), a centred AI chat ("What are we eating today?") with suggested prompts and inline restaurant cards, and — on large screens — a right-hand **MCP Activity panel** showing every tool call with status, timestamp, duration and expandable JSON arguments/results (copy/export/clear included). Discover has search plus cuisine, pure-veg, rating, budget and fastest-delivery filters; menus are categorised (Recommended, Starters, Main Course, Breads, Beverages, Desserts) with dish descriptions, nutrition and ADD steppers; checkout covers coupons, address, instructions, scheduling, group-order link and simulated payment; tracking shows a simulated route illustration, ETA and a five-step timeline with cancel-before-pickup and star rating. Mobile gets a full-screen chat, compact header, bottom navigation and a fixed composer. Food imagery is elegant inline SVG (no external images to break).
 
 **Test logins:** none needed. The demo has no accounts; order history is stored in your browser's `localStorage`.
 
@@ -57,7 +57,7 @@ Copy `.env.example` to `.env` only if you extend the server (HTTP transport, rea
 | Order placement + confirmation | ⚠️ Simulated — no real payment or kitchen |
 | Live tracking timeline | ⚠️ Simulated — advances on a timer |
 | Reorder from history | ✅ Working (`localStorage`) |
-| Map-first UI: rating pins, AI search bar, bottom-sheet restaurant rows, cuisine/sort chips, favourites, menus with nutrition | ✅ Working |
+| Swiss Minimalist chat-first UI: sidebar + centred chat + MCP Activity panel, Discover filters, categorised menus, checkout, tracking, favourites/history | ✅ Working |
 | Hinglish NLU (quantities, budget, cheapest/fastest, spice, remove/clear cart) | ✅ Working (rule-based) |
 | Cart: steppers, free-delivery progress, payment + schedule options, group-cart share link | ✅ Working (payment simulated) |
 | Tracking: live route on map, moving rider, ETA countdown, trip card, cancel before pickup, rating | ⚠️ Simulated — advances on a timer |

@@ -21,13 +21,13 @@ flowchart LR
     S --> D[(In-memory data<br/>8 fictional restaurants,<br/>cart, orders)]
 ```
 
-The browser demo (`index.html`) replaces the MCP client with a small rule-based NLU engine so the whole flow is visible with no API key — but it calls the **same tool implementations with the same names, arguments and results** as `server/index.js`, and renders each call as a card. The registry tab renders the same manifest an MCP client receives from `tools/list`.
+The browser demo (`index.html`) replaces the MCP client with a small rule-based NLU engine so the whole flow is visible with no API key — but it calls the **same tool implementations with the same names, arguments and results** as `server/index.js`, and renders each call as a card. The registry view renders the same manifest an MCP client receives from `tools/list`.
 
 ## Components
 
 | Component | File | Role |
 |---|---|---|
-| Demo client | `index.html` | Home (search/cuisine/sort/favourites/menus with nutrition), chat UI, rule-based English+Hinglish NLU (quantities, budget, veg-only, spice, cheapest/fastest, remove/clear cart, coupons, reorder, tracking), visible tool-call cards + exportable log, cart panel (steppers, bill, free-delivery progress, payment/schedule, group-cart share link), tracking (SVG route map, moving rider, ETA countdown, cancel, rating), tool registry with copyable MCP config, server-code view. Zero dependencies. |
+| Demo client | `index.html` | Map-first ride-hailing-style UI: stylised SVG street map (no external tiles) with restaurant rating pins + user dot, delivery-location pill, AI search bar, draggable bottom sheet (restaurant rows like ride options, menu, assistant, fare-style cart, trip tracking card, history, registry, code). Rule-based English+Hinglish NLU (quantities, budget, veg-only, spice, cheapest/fastest, remove/clear cart, coupons, reorder, tracking), visible tool-call cards + exportable log, cart (steppers, bill, free-delivery progress, payment/schedule, group-cart share link), live tracking (route polyline on the map, rider moving along it, ETA countdown, cancel, rating), tool registry with copyable MCP config, server-code view. Zero dependencies. |
 | MCP server | `server/index.js` | Real MCP server on stdio (`@modelcontextprotocol/sdk` + `zod` schemas). Same 7 tools, same in-memory data and business logic. |
 | Data | in-memory in both | 8 fictional restaurants, menus, 3 coupons, one demo cart, orders map. No database, no external APIs. |
 
@@ -78,7 +78,7 @@ Totals     subtotal − coupon discount + delivery (₹40, free ≥ ₹499
 ## Testing done
 
 - `node --check` on every script block in `index.html` and on `server/index.js`.
-- ID-wiring check: every `$("…")` reference resolves to an element id (including dynamic tab ids).
+- ID-wiring check: every `$("…")` reference resolves to an element id; every inline `onclick` handler is defined; no duplicate ids.
 - Logic tests (Node, DOM stubbed): parsing (English + Hinglish quantities/budget, veg-only, cheapest/fastest/spice, cart intents), search, menu nutrition, add-to-cart, offers, coupon maths (₹778 − ₹120 FIRST50 + ₹33 GST = ₹691), order placement, tracking.
 
 ## Future work

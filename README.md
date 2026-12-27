@@ -12,7 +12,7 @@ Open **`index.html`** in any browser (or the live GitHub Pages link). No build s
 
 - Type natural requests in English or Hinglish: *"2 butter chicken manga de, 900 ke andar"*, *"veg only dosa under 300"*, *"sabse sasta khana dikha"* (cheapest), *"jaldi wala restaurant"* (fastest), *"what's in my cart"*, *"remove naan"*, *"reorder"*, *"track my order"*.
 - Every action appears as a visible **MCP tool-call card** with the tool name, JSON arguments and JSON result — exactly what a real MCP client would send and receive.
-- Tabs: **Home** (greeting, saved addresses, search, cuisine + sort chips, restaurant cards, favourites, menus with nutrition) · **AI Assistant** · **MCP Tool Registry** (manifest + copyable MCP config + tool-call log export) · **Server Code** · **Order History** (one-tap reorder). Cart panel has quantity steppers, bill breakdown, free-delivery progress, payment + schedule options and a shareable group-cart link; tracking shows a route map with a moving rider, ETA countdown, cancel-before-pickup and star rating.
+- The demo is **map-first, like a ride-hailing app**: restaurants are rating pins (★) on a stylised street map, a delivery-location pill and an **"Ask AI to order food…"** search bar sit on top, and a draggable bottom sheet lists restaurants as selectable rows (rating, ETA, price-for-two where a cab app shows the fare). Searching in the AI bar runs the MCP tool flow in the sheet — tool-call cards, fare-style bill breakdown, coupon, place order. After ordering, the map draws the live route from the restaurant pin to you, the rider moves along it, and the sheet becomes a trip card: live ETA countdown, status steps, restaurant card with rating, cancel-before-pickup and star rating. Menus (veg dots, nutrition, ADD steppers), favourites, order history/reorder, **MCP Tool Registry** (manifest + copyable MCP config + tool-call log export) and **Server Code** are one tap away.
 
 **Test logins:** none needed. The demo has no accounts; order history is stored in your browser's `localStorage`.
 
@@ -57,10 +57,10 @@ Copy `.env.example` to `.env` only if you extend the server (HTTP transport, rea
 | Order placement + confirmation | ⚠️ Simulated — no real payment or kitchen |
 | Live tracking timeline | ⚠️ Simulated — advances on a timer |
 | Reorder from history | ✅ Working (`localStorage`) |
-| Home: search, cuisine/sort chips, favourites, nutrition (kcal/protein/spice) | ✅ Working |
+| Map-first UI: rating pins, AI search bar, bottom-sheet restaurant rows, cuisine/sort chips, favourites, menus with nutrition | ✅ Working |
 | Hinglish NLU (quantities, budget, cheapest/fastest, spice, remove/clear cart) | ✅ Working (rule-based) |
 | Cart: steppers, free-delivery progress, payment + schedule options, group-cart share link | ✅ Working (payment simulated) |
-| Tracking: route map, moving rider, ETA countdown, cancel before pickup, rating | ⚠️ Simulated — advances on a timer |
+| Tracking: live route on map, moving rider, ETA countdown, trip card, cancel before pickup, rating | ⚠️ Simulated — advances on a timer |
 | Copy MCP config + export tool-call log | ✅ Working |
 | Natural-language understanding in browser demo | ⚠️ Rule-based stand-in for the AI client (keywords, quantities, budget, veg). With the real server, the MCP client's own LLM does this. |
 | Real restaurants, payments, delivery riders | ❌ Not integrated — future work |
@@ -69,7 +69,7 @@ Copy `.env.example` to `.env` only if you extend the server (HTTP transport, rea
 
 `search_restaurants` · `get_menu` · `check_offers` · `add_to_cart` · `apply_coupon` · `place_order` · `track_order`
 
-Full schemas are in the demo's **MCP Tool Registry** tab and in [ARCHITECTURE.md](ARCHITECTURE.md).
+Full schemas are in the demo's **MCP Tool Registry** view and in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Project structure
 

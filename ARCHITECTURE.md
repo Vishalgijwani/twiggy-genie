@@ -27,7 +27,7 @@ The browser demo (`index.html`) replaces the MCP client with a small rule-based 
 
 | Component | File | Role |
 |---|---|---|
-| Demo client | `index.html` | Chat UI, rule-based NLU (quantities, budget, veg-only, coupons, reorder, tracking), visible tool-call cards, cart + tracking panels, tool registry, server-code view. Zero dependencies. |
+| Demo client | `index.html` | Home (search/cuisine/sort/favourites/menus with nutrition), chat UI, rule-based English+Hinglish NLU (quantities, budget, veg-only, spice, cheapest/fastest, remove/clear cart, coupons, reorder, tracking), visible tool-call cards + exportable log, cart panel (steppers, bill, free-delivery progress, payment/schedule, group-cart share link), tracking (SVG route map, moving rider, ETA countdown, cancel, rating), tool registry with copyable MCP config, server-code view. Zero dependencies. |
 | MCP server | `server/index.js` | Real MCP server on stdio (`@modelcontextprotocol/sdk` + `zod` schemas). Same 7 tools, same in-memory data and business logic. |
 | Data | in-memory in both | 8 fictional restaurants, menus, 3 coupons, one demo cart, orders map. No database, no external APIs. |
 
@@ -48,7 +48,8 @@ Design choices for LLM-friendliness: small, single-purpose tools; exact menu ite
 ## Data model
 
 ```text
-Restaurant { id, name, cuisine, rating, eta, area, menu: [ [name, price, veg], … ] }
+Restaurant { id, name, cuisine, rating, eta, area, price2, offer,
+             menu: [ [name, price, veg, kcal, protein_g, spice, bestseller], … ] }
 Coupon     { code → { desc, min, calc(subtotal), freeDel? } }
 Cart       { restaurantId, items: { itemName → qty } }        // single-restaurant cart
 Order      { id "TG-####", restaurant, items[{name,qty}], total,
@@ -59,7 +60,7 @@ Totals     subtotal − coupon discount + delivery (₹40, free ≥ ₹499
 
 ## Request flow (demo)
 
-1. User types a request → rule-based parser extracts items + quantities (longest menu-name match, shorthand like "naan"/"dosa"), budget (`under 600`), veg-only, coupon codes, and intents (order / track / reorder / offers / search).
+1. User types a request (English or Hinglish) → rule-based parser extracts items + quantities (longest menu-name match, shorthand like "naan"/"dosa", Hindi number words), budget (`under 600`, `900 ke andar`), veg-only, spice preference, sort intent (cheapest/fastest/best-rated), coupon codes, and intents (order / track / reorder / offers / search / cart query / remove / clear).
 2. The orchestrator picks the restaurant covering the most requested items, then calls `search_restaurants` → `get_menu` → `add_to_cart` per item → `check_offers` → `apply_coupon` (best eligible) — each rendered as a tool-call card with JSON in/out.
 3. It summarises the cart, flags budget overruns and veg filtering, and **waits for explicit confirmation** before `place_order`.
 4. `place_order` returns an order id; tracking advances confirmed → preparing → picked up → on the way → delivered on a timer (demo) / elapsed time (server), queryable any time via `track_order`.
@@ -78,7 +79,7 @@ Totals     subtotal − coupon discount + delivery (₹40, free ≥ ₹499
 
 - `node --check` on every script block in `index.html` and on `server/index.js`.
 - ID-wiring check: every `$("…")` reference resolves to an element id (including dynamic tab ids).
-- Logic tests (Node, DOM stubbed): parsing ("order 2 butter chicken and naan under 600", "veg only dosa under 300"), search, menu, add-to-cart, offers, coupon maths (₹778 − ₹120 FIRST50 + ₹33 GST = ₹691), order placement, tracking, unknown-coupon error, restaurant-switch cart clearing.
+- Logic tests (Node, DOM stubbed): parsing (English + Hinglish quantities/budget, veg-only, cheapest/fastest/spice, cart intents), search, menu nutrition, add-to-cart, offers, coupon maths (₹778 − ₹120 FIRST50 + ₹33 GST = ₹691), order placement, tracking.
 
 ## Future work
 

@@ -6,29 +6,77 @@
 <title>Twiggy Genie — Order food from any AI assistant, over MCP</title>
 <meta name="description" content="Twiggy Genie exposes food ordering as Model Context Protocol (MCP) tools, so any AI assistant can search restaurants, build a cart, apply coupons, place and track orders.">
 <style>
-:root{--ink:#111;--mut:#6b7280;--line:#e5e7eb;--bg:#fafafa;--card:#fff;--acc:#ea580c;--accsoft:#fff3ea;--ok:#15803d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root{--ink:#111;--mut:#6b7280;--line:#e7e7ea;--bg:#fafafa;--card:#fff;--acc:#ea580c;--accsoft:#fff3ea;--ok:#15803d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--rad:16px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
-header{background:#111;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
-.logo{width:38px;height:38px;border-radius:10px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+header{background:#111;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:30}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff;flex:none}
 header h1{font-size:19px;letter-spacing:-.02em}
 header p{color:#d4d4d8;font-size:13px}
 .badge{margin-left:auto;font-family:var(--mono);font-size:12px;border:1px solid #3f3f46;border-radius:999px;padding:5px 12px;color:#e4e4e7}
 .badge b{color:#fdba74}
-nav.tabs{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap}
-nav.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;font-weight:600}
+nav.tabs{display:flex;gap:6px;padding:14px 20px 0;flex-wrap:wrap;max-width:1280px;margin:0 auto}
+nav.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;font-weight:600;transition:all .15s}
+nav.tabs button:hover{border-color:#111}
 nav.tabs button.on{background:#111;color:#fff;border-color:#111}
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px 20px 28px;max-width:1240px;margin:0 auto;align-items:start}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.panel h2{font-size:15px;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.panel h2 span{color:var(--mut);font-weight:500;font-size:12.5px}
-#chat{height:520px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:16px 20px 90px;max-width:1280px;margin:0 auto;align-items:start}
+@media(max-width:940px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
+.panel h2{font-size:15px;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel h2 span{color:var(--mut);font-weight:500;font-size:12.5px;text-align:right}
+.hidden{display:none!important}
+.empty{padding:22px 16px;color:var(--mut);font-size:14px;text-align:center}
+.note{padding:12px 16px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+/* Home */
+.hero{padding:20px 20px 6px}
+.hero h2{border:0;padding:0;font-size:24px;letter-spacing:-.02em}
+.hero p{color:var(--mut);margin-top:4px}
+.addrrow{display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px 0;align-items:center}
+.addrrow label{font-size:13px;color:var(--mut);font-weight:600}
+select,input[type=search]{border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;background:#fff;outline:none;font-family:inherit}
+select:focus,input[type=search]:focus{border-color:var(--acc)}
+.addrrow input[type=search]{flex:1;min-width:200px}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px 4px}
+.chiprow button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600;transition:all .15s}
+.chiprow button:hover{border-color:var(--acc);color:var(--acc)}
+.chiprow button.on{background:#111;color:#fff;border-color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:16px 20px 20px}
+.rcard{border:1px solid var(--line);border-radius:var(--rad);padding:16px;cursor:pointer;transition:all .15s;background:#fff;position:relative}
+.rcard:hover{border-color:#111;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.rcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.rcard h3{font-size:16px;letter-spacing:-.01em}
+.rcard .cuisine{color:var(--mut);font-size:13px}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:10px;color:#374151}
+.meta b{color:var(--ink)}
+.offer{margin-top:10px;display:inline-block;background:var(--accsoft);color:var(--acc);font-size:12px;font-weight:700;border-radius:8px;padding:4px 9px}
+.heart{border:0;background:none;font-size:20px;cursor:pointer;color:#d1d5db;line-height:1;padding:2px}
+.heart.on{color:#e11d48}
+.skel{border-radius:var(--rad);height:132px;background:linear-gradient(100deg,#f0f0f2 40%,#e4e4e7 50%,#f0f0f2 60%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.dish{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 20px;border-bottom:1px solid #f3f4f6}
+.dish:last-child{border-bottom:0}
+.dish .nm{font-weight:600}
+.dish .sub{color:var(--mut);font-size:12.5px;margin-top:2px}
+.dish .pr{font-weight:700;margin-top:3px}
+.addbtn{background:#111;color:#fff;border:0;border-radius:10px;padding:9px 18px;font-weight:700;cursor:pointer;flex:none}
+.addbtn:hover{background:var(--acc)}
+.stepper{display:flex;align-items:center;gap:4px;flex:none}
+.stepper button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer;font-weight:700}
+.stepper button:hover{border-color:#111}
+.stepper .q{min-width:24px;text-align:center;font-weight:800}
+.vegdot{display:inline-block;width:10px;height:10px;border:1.5px solid var(--ok);border-radius:2px;position:relative;vertical-align:-1px;margin-right:6px}
+.vegdot:after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--ok)}
+.nonveg{border-color:#b91c1c}.nonveg:after{background:#b91c1c}
+.tag{font-size:11px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-left:6px}
+/* Chat */
+#chat{height:520px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 .msg.user{align-self:flex-end;background:#111;color:#fff;border-bottom-right-radius:4px}
 .msg.bot{align-self:flex-start;background:#f4f4f5;border-bottom-left-radius:4px}
 .msg.bot b{color:var(--acc)}
-.tool{align-self:flex-start;width:min(560px,96%);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:#fff;font-family:var(--mono);font-size:12.5px;overflow:hidden}
+.tool{align-self:flex-start;width:min(560px,96%);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:#fff;font-family:var(--mono);font-size:12.5px;overflow:hidden;animation:fade .25s}
 .tool .th{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--accsoft);font-weight:700}
 .tool .th .st{margin-left:auto;font-weight:500;color:var(--mut)}
 .tool .th .st.done{color:var(--ok)}
@@ -40,40 +88,72 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
 .chips button:hover{border-color:var(--acc);color:var(--acc)}
 .composer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
-.composer input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;outline:none}
+.composer input{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;outline:none;font-family:inherit}
 .composer input:focus{border-color:var(--acc)}
 .composer button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:0 20px;font-weight:700;cursor:pointer;font-size:15px}
-.side{display:flex;flex-direction:column;gap:16px}
-.cartrow{display:flex;justify-content:space-between;gap:8px;padding:9px 16px;border-bottom:1px solid #f3f4f6;font-size:14px}
-.cartrow .q{color:var(--mut)}
+.kbd{font-family:var(--mono);font-size:11px;background:#f4f4f5;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--mut)}
+/* Cart */
+.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:82px}
+@media(max-width:940px){.side{position:static}}
+.cartrow{display:flex;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:1px solid #f3f4f6;font-size:14px;align-items:center}
 .tot{padding:12px 16px;font-size:14px}
 .tot div{display:flex;justify-content:space-between;padding:3px 0;color:#374151}
 .tot .grand{font-weight:800;color:#111;font-size:16px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
 .tot .save{color:var(--ok);font-weight:600}
-.empty{padding:18px 16px;color:var(--mut);font-size:14px}
-.bigbtn{display:block;width:calc(100% - 32px);margin:0 16px 16px;background:#111;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:15px;cursor:pointer}
+.bigbtn{display:block;width:calc(100% - 32px);margin:0 16px 10px;background:#111;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:15px;cursor:pointer;transition:background .15s}
+.bigbtn:hover:not(:disabled){background:var(--acc)}
 .bigbtn:disabled{opacity:.35;cursor:not-allowed}
+.ghostbtn{display:block;width:calc(100% - 32px);margin:0 16px 14px;background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:11px;font-weight:600;font-size:14px;cursor:pointer}
+.ghostbtn:hover{border-color:#111}
+.fdwrap{padding:12px 16px 2px;font-size:13px;color:#374151}
+.fdbar{height:7px;background:#f0f0f2;border-radius:99px;overflow:hidden;margin-top:6px}
+.fdbar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .4s}
+.opts{padding:8px 16px 4px;font-size:14px}
+.opts label{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer}
+.opts .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:10px 0 2px}
+.opts select{width:100%}
+/* Tracking */
 .timeline{padding:14px 16px}
-.tstep{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.tstep{display:flex;gap:12px;padding-bottom:15px;position:relative}
 .tstep:before{content:"";position:absolute;left:7px;top:18px;bottom:0;width:2px;background:var(--line)}
+.tstep:last-child{padding-bottom:2px}
 .tstep:last-child:before{display:none}
 .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);background:#fff;flex:none;margin-top:2px;z-index:1}
 .tstep.done .dot{background:var(--ok);border-color:var(--ok)}
 .tstep.now .dot{background:var(--acc);border-color:var(--acc)}
 .tstep small{color:var(--mut);display:block}
-.hidden{display:none!important}
+.mapwrap{padding:14px 16px 4px}
+.mapwrap svg{width:100%;height:auto;background:#f7f7f8;border:1px solid var(--line);border-radius:12px}
+.eta{padding:8px 16px 0;font-weight:700}
+.eta span{color:var(--mut);font-weight:500}
+.stars{padding:6px 16px 16px;font-size:24px}
+.stars button{background:none;border:0;cursor:pointer;color:#d1d5db;font-size:24px;padding:0 2px}
+.stars button.on{color:#f59e0b}
+/* Registry / code / orders */
 .toolcard{border-bottom:1px solid var(--line);padding:14px 16px}
 .toolcard h3{font-family:var(--mono);font-size:14px;color:var(--acc)}
 .toolcard p{color:#374151;font-size:14px;margin:4px 0 8px}
 .toolcard pre{background:#111;color:#e5e7eb;border-radius:10px;padding:12px;font-size:12px;overflow-x:auto;font-family:var(--mono)}
 pre.code{background:#111;color:#e5e7eb;padding:16px;font-size:12.5px;overflow:auto;max-height:640px;font-family:var(--mono);line-height:1.55}
-.note{padding:12px 16px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
-.orderrow{padding:12px 16px;border-bottom:1px solid #f3f4f6;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.orderrow button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
-.vegdot{display:inline-block;width:10px;height:10px;border:1.5px solid var(--ok);border-radius:2px;position:relative;vertical-align:-1px;margin-right:5px}
-.vegdot:after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--ok)}
-.nonveg{border-color:#b91c1c}.nonveg:after{background:#b91c1c}
-footer{padding:0 20px 26px;color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto}
+.orderrow{padding:13px 16px;border-bottom:1px solid #f3f4f6;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.orderrow button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600;flex:none}
+.orderrow button:hover{border-color:#111}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.btnrow button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;cursor:pointer;font-weight:600;font-size:13.5px}
+.btnrow button:hover{border-color:var(--acc);color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,16px);background:#111;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.bottomnav{display:none}
+@media(max-width:700px){
+ nav.tabs{display:none}
+ main{padding:14px 12px 96px}
+ #chat{height:56vh}
+ .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .bottomnav button{flex:1;background:none;border:0;font-size:11.5px;font-weight:600;color:var(--mut);padding:7px 2px;cursor:pointer;border-radius:10px}
+ .bottomnav button.on{color:var(--acc);background:var(--accsoft)}
+ .badge{display:none}
+}
+footer{padding:0 20px 26px;color:var(--mut);font-size:13px;max-width:1280px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -86,8 +166,9 @@ footer{padding:0 20px 26px;color:var(--mut);font-size:13px;max-width:1240px;marg
   <div class="badge">MCP server: <b>twiggy-genie</b> · 7 tools · stdio</div>
 </header>
 
-<nav class="tabs">
-  <button id="tabBtnChat" class="on" onclick="showTab('chat')">AI Assistant</button>
+<nav class="tabs" id="topTabs">
+  <button id="tabBtnHome" class="on" onclick="showTab('home')">Home</button>
+  <button id="tabBtnChat" onclick="showTab('chat')">AI Assistant</button>
   <button id="tabBtnTools" onclick="showTab('tools')">MCP Tool Registry</button>
   <button id="tabBtnCode" onclick="showTab('code')">Server Code</button>
   <button id="tabBtnOrders" onclick="showTab('orders')">Order History</button>
@@ -95,20 +176,47 @@ footer{padding:0 20px 26px;color:var(--mut);font-size:13px;max-width:1240px;marg
 
 <main>
   <section>
-    <div class="panel" id="viewChat">
-      <h2>Assistant <span>every action below is an MCP tool call</span></h2>
+    <div class="panel" id="viewHome">
+      <div class="hero">
+        <h2 id="greeting">Good evening</h2>
+        <p>Browse below, or just ask the assistant — every order runs through MCP tool calls.</p>
+      </div>
+      <div class="addrrow">
+        <label for="addrSel">Deliver to</label>
+        <select id="addrSel" onchange="setAddress(this.value)">
+          <option>Home — Murgeshpalya, Bengaluru</option>
+          <option>Work — Koramangala, Bengaluru</option>
+          <option>College — BMSCE, Bengaluru</option>
+        </select>
+        <input type="search" id="homeSearch" placeholder="Search restaurants or dishes…  ( / )" oninput="renderHome()">
+      </div>
+      <div class="chiprow" id="cuisineChips"></div>
+      <div class="chiprow" id="sortChips"></div>
+      <div class="grid" id="restGrid"></div>
+      <div id="menuPanel" class="hidden">
+        <h2><span id="menuTitle" style="color:var(--ink);font-weight:700;font-size:15px;text-align:left">Menu</span><span>tap ADD — it syncs with the assistant's cart</span></h2>
+        <div id="menuList"></div>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="viewChat">
+      <h2>Assistant <span>every action below is an MCP tool call · <span class="kbd">Ctrl</span>+<span class="kbd">K</span> to focus</span></h2>
       <div id="chat"></div>
       <div class="chips" id="chips"></div>
       <form class="composer" id="composer">
-        <input id="input" autocomplete="off" placeholder='Try: "order 2 butter chicken and naan under 600"'>
+        <input id="input" autocomplete="off" placeholder='Try: "2 butter chicken manga de, 900 ke andar"'>
         <button type="submit">Send</button>
       </form>
     </div>
 
     <div class="panel hidden" id="viewTools">
       <h2>MCP Tool Registry <span>server manifest — what any AI client discovers</span></h2>
+      <div class="btnrow">
+        <button onclick="copyMcpConfig()">Copy MCP config (Claude / Cursor)</button>
+        <button onclick="exportLog()">Copy tool-call log (<span id="logCount">0</span>)</button>
+      </div>
       <div id="registry"></div>
-      <p class="note">An MCP client (Claude, ChatGPT, an IDE agent, a voice assistant) connects to the Twiggy Genie server, lists these tools, and calls them with JSON arguments. The assistant on the first tab is a rule-based stand-in for that client so the flow runs in your browser with no API key; the tool names, arguments and results are identical to the real server in <span style="font-family:var(--mono)">server/</span>.</p>
+      <p class="note">An MCP client (Claude, ChatGPT, an IDE agent, a voice assistant) connects to the Twiggy Genie server, lists these tools, and calls them with JSON arguments. The assistant tab is a rule-based stand-in for that client so the flow runs in your browser with no API key; the tool names, arguments and results are identical to the real server in <span style="font-family:var(--mono)">server/</span>.</p>
     </div>
 
     <div class="panel hidden" id="viewCode">
@@ -119,20 +227,49 @@ footer{padding:0 20px 26px;color:var(--mut);font-size:13px;max-width:1240px;marg
 
     <div class="panel hidden" id="viewOrders">
       <h2>Order History <span>stored locally in your browser</span></h2>
-      <div id="history"><p class="empty">No orders yet. Place one from the Assistant tab, then reorder it here in one tap.</p></div>
+      <div id="history"><p class="empty">No orders yet. Place one, then reorder it here in one tap.</p></div>
     </div>
   </section>
 
   <aside class="side">
-    <div class="panel">
+    <div class="panel" id="cartPanel">
       <h2>Cart <span id="cartRest">—</span></h2>
       <div id="cartItems"><p class="empty">Your cart is empty. Ask the assistant for something tasty.</p></div>
+      <div class="fdwrap hidden" id="fdWrap"><span id="fdText"></span><div class="fdbar"><i id="fdBar" style="width:0%"></i></div></div>
       <div class="tot" id="cartTot"></div>
+      <div class="opts hidden" id="cartOpts">
+        <div class="lbl">Payment (demo — no real charge)</div>
+        <label><input type="radio" name="pay" value="UPI" checked> UPI</label>
+        <label><input type="radio" name="pay" value="card"> Card</label>
+        <label><input type="radio" name="pay" value="cash_on_delivery"> Cash on delivery</label>
+        <div class="lbl">Delivery time</div>
+        <select id="schedSel">
+          <option value="">Deliver now</option>
+          <option value="scheduled +30 min">In 30 minutes</option>
+          <option value="scheduled +1 hour">In 1 hour</option>
+          <option value="scheduled tonight 8 PM">Tonight, 8 PM</option>
+        </select>
+      </div>
       <button class="bigbtn" id="checkoutBtn" disabled onclick="userSay('place my order')">Place order</button>
+      <button class="ghostbtn hidden" id="shareBtn" onclick="shareCart()">Share cart (group order)</button>
     </div>
     <div class="panel hidden" id="trackPanel">
       <h2>Live Tracking <span id="trackId"></span></h2>
+      <div class="mapwrap">
+        <svg viewBox="0 0 320 150" role="img" aria-label="Delivery route map (simulated)">
+          <path d="M25 125 C 90 125, 95 45, 165 45 S 270 60, 295 28" fill="none" stroke="#d4d4d8" stroke-width="5" stroke-linecap="round"/>
+          <path id="routeDone" d="M25 125 C 90 125, 95 45, 165 45 S 270 60, 295 28" fill="none" stroke="#ea580c" stroke-width="5" stroke-linecap="round" stroke-dasharray="420" stroke-dashoffset="420"/>
+          <circle cx="25" cy="125" r="8" fill="#111"/><text x="25" y="146" font-size="10" text-anchor="middle" fill="#6b7280">Restaurant</text>
+          <circle cx="295" cy="28" r="8" fill="#15803d"/><text x="295" y="14" font-size="10" text-anchor="middle" fill="#6b7280">You</text>
+          <circle id="riderDot" cx="25" cy="125" r="9" fill="#ea580c" stroke="#fff" stroke-width="3"/>
+        </svg>
+      </div>
+      <p class="eta" id="etaText"></p>
       <div class="timeline" id="timeline"></div>
+      <button class="ghostbtn hidden" id="cancelBtn" onclick="cancelOrder()">Cancel order</button>
+      <div class="stars hidden" id="rateBox">Rate your order:
+        <button onclick="rateOrder(1)">★</button><button onclick="rateOrder(2)">★</button><button onclick="rateOrder(3)">★</button><button onclick="rateOrder(4)">★</button><button onclick="rateOrder(5)">★</button>
+      </div>
     </div>
     <div class="panel">
       <h2>How it works</h2>
@@ -141,26 +278,34 @@ footer{padding:0 20px 26px;color:var(--mut);font-size:13px;max-width:1240px;marg
   </aside>
 </main>
 <footer>Twiggy Genie — India AI Open Round 2 prototype (AI Engineer, Build). Fictional restaurants, simulated ordering. No real food will arrive, sadly.</footer>
+<div id="toast"></div>
+<nav class="bottomnav" id="bottomNav">
+  <button data-tab="home" class="on" onclick="showTab('home')">Home</button>
+  <button data-tab="chat" onclick="showTab('chat')">Assistant</button>
+  <button data-tab="tools" onclick="showTab('tools')">MCP Tools</button>
+  <button data-tab="orders" onclick="showTab('orders')">Orders</button>
+</nav>
 <script>
 "use strict";
 /* ============ Simulated data (fictional restaurants) ============ */
+/* menu item: [name, price, veg, kcal, protein_g, spice 0-3, bestseller] */
 const RESTAURANTS=[
-{id:"r1",name:"Punjabi Tadka",cuisine:"North Indian",rating:4.6,eta:32,area:"Koramangala",menu:[
- ["Butter Chicken",349,0],["Paneer Butter Masala",279,1],["Butter Naan",60,1],["Garlic Naan",80,1],["Dal Makhani",229,1],["Chicken Biryani",299,0]]},
-{id:"r2",name:"Dosa District",cuisine:"South Indian",rating:4.7,eta:24,area:"Indiranagar",menu:[
- ["Masala Dosa",149,1],["Idli Sambar",99,1],["Medu Vada",89,1],["Filter Coffee",59,1],["Onion Uttapam",139,1],["Pongal",119,1]]},
-{id:"r3",name:"Slice Society",cuisine:"Pizza",rating:4.4,eta:38,area:"HSR Layout",menu:[
- ["Margherita Pizza",249,1],["Farm House Pizza",399,1],["Pepperoni Pizza",499,0],["Garlic Breadsticks",149,1],["Choco Lava Cake",99,1]]},
-{id:"r4",name:"Wok This Way",cuisine:"Chinese",rating:4.3,eta:29,area:"BTM Layout",menu:[
- ["Hakka Noodles",199,1],["Chicken Manchurian",259,0],["Veg Fried Rice",179,1],["Spring Rolls",149,1],["Chilli Paneer",249,1],["Chicken Momos",169,0]]},
-{id:"r5",name:"Burger Barn",cuisine:"Burgers",rating:4.2,eta:21,area:"Whitefield",menu:[
- ["Classic Veg Burger",129,1],["Cheese Burst Burger",179,1],["Grilled Chicken Burger",199,0],["Peri Peri Fries",119,1],["Cold Coffee",99,1]]},
-{id:"r6",name:"Biryani Bros",cuisine:"Biryani",rating:4.8,eta:35,area:"Frazer Town",menu:[
- ["Hyderabadi Chicken Biryani",319,0],["Mutton Biryani",429,0],["Veg Biryani",219,1],["Chicken 65",249,0],["Raita",49,1],["Gulab Jamun",79,1]]},
-{id:"r7",name:"Green Bowl",cuisine:"Healthy",rating:4.5,eta:26,area:"JP Nagar",menu:[
- ["Quinoa Buddha Bowl",299,1],["Grilled Chicken Salad",329,0],["Sprout Chaat",149,1],["Green Smoothie",159,1],["Oats Khichdi",199,1]]},
-{id:"r8",name:"Sweet Tooth",cuisine:"Desserts",rating:4.6,eta:19,area:"MG Road",menu:[
- ["Brownie Sundae",199,1],["Kulfi Falooda",179,1],["Cheesecake Slice",249,1],["Rasmalai",149,1],["Cold Coffee",129,1]]}
+{id:"r1",name:"Punjabi Tadka",cuisine:"North Indian",rating:4.6,eta:32,area:"Koramangala",price2:700,offer:"50% off up to ₹120 · FIRST50",menu:[
+ ["Butter Chicken",349,0,620,34,2,1],["Paneer Butter Masala",279,1,540,18,2,1],["Butter Naan",60,1,210,5,0,0],["Garlic Naan",80,1,230,5,0,1],["Dal Makhani",229,1,420,14,1,0],["Chicken Biryani",299,0,680,32,3,0]]},
+{id:"r2",name:"Dosa District",cuisine:"South Indian",rating:4.7,eta:24,area:"Indiranagar",price2:350,offer:"Free delivery · FREEDEL",menu:[
+ ["Masala Dosa",149,1,430,9,2,1],["Idli Sambar",99,1,280,8,1,1],["Medu Vada",89,1,310,7,1,0],["Filter Coffee",59,1,90,3,0,1],["Onion Uttapam",139,1,390,8,1,0],["Pongal",119,1,350,9,1,0]]},
+{id:"r3",name:"Slice Society",cuisine:"Pizza",rating:4.4,eta:38,area:"HSR Layout",price2:800,offer:"₹100 off above ₹499 · GENIE100",menu:[
+ ["Margherita Pizza",249,1,640,24,0,1],["Farm House Pizza",399,1,780,28,1,0],["Pepperoni Pizza",499,0,860,36,2,1],["Garlic Breadsticks",149,1,320,8,0,0],["Choco Lava Cake",99,1,340,5,0,1]]},
+{id:"r4",name:"Wok This Way",cuisine:"Chinese",rating:4.3,eta:29,area:"BTM Layout",price2:600,offer:"50% off up to ₹120 · FIRST50",menu:[
+ ["Hakka Noodles",199,1,520,12,2,1],["Chicken Manchurian",259,0,480,26,3,0],["Veg Fried Rice",179,1,460,9,1,0],["Spring Rolls",149,1,300,6,1,0],["Chilli Paneer",249,1,450,17,3,1],["Chicken Momos",169,0,360,18,2,1]]},
+{id:"r5",name:"Burger Barn",cuisine:"Burgers",rating:4.2,eta:21,area:"Whitefield",price2:450,offer:"Free delivery · FREEDEL",menu:[
+ ["Classic Veg Burger",129,1,480,11,1,1],["Cheese Burst Burger",179,1,620,16,1,1],["Grilled Chicken Burger",199,0,540,28,2,0],["Peri Peri Fries",119,1,380,5,2,1],["Cold Coffee",99,1,180,4,0,0]]},
+{id:"r6",name:"Biryani Bros",cuisine:"Biryani",rating:4.8,eta:35,area:"Frazer Town",price2:750,offer:"₹100 off above ₹499 · GENIE100",menu:[
+ ["Hyderabadi Chicken Biryani",319,0,720,36,3,1],["Mutton Biryani",429,0,780,38,3,1],["Veg Biryani",219,1,580,13,2,0],["Chicken 65",249,0,440,30,3,1],["Raita",49,1,80,3,0,0],["Gulab Jamun",79,1,260,4,0,0]]},
+{id:"r7",name:"Green Bowl",cuisine:"Healthy",rating:4.5,eta:26,area:"JP Nagar",price2:650,offer:"50% off up to ₹120 · FIRST50",menu:[
+ ["Quinoa Buddha Bowl",299,1,420,15,1,1],["Grilled Chicken Salad",329,0,380,34,1,1],["Sprout Chaat",149,1,220,10,2,0],["Green Smoothie",159,1,160,6,0,0],["Oats Khichdi",199,1,340,11,1,0]]},
+{id:"r8",name:"Sweet Tooth",cuisine:"Desserts",rating:4.6,eta:19,area:"MG Road",price2:500,offer:"Free delivery · FREEDEL",menu:[
+ ["Brownie Sundae",199,1,520,8,0,1],["Kulfi Falooda",179,1,410,9,0,1],["Cheesecake Slice",249,1,450,7,0,0],["Rasmalai",149,1,300,8,0,0],["Cold Coffee",129,1,190,4,0,0]]}
 ];
 const COUPONS={
  FIRST50:{desc:"50% off up to ₹120",min:199,calc:s=>Math.min(120,Math.round(s*.5))},
@@ -173,15 +318,19 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ============ State ============ */
-let cart={restaurantId:null,items:{}}; // itemName -> qty
-let appliedCoupon=null,currentOrder=null,trackTimer=null;
+let cart={restaurantId:null,items:{}};
+let appliedCoupon=null,currentOrder=null,trackTimer=null,etaLeft=0;
+let address="Home — Murgeshpalya, Bengaluru";
+let cuisineFilter="All",sortMode="rating",openMenuId=null;
 let history=[];try{history=JSON.parse(localStorage.getItem("tg_history")||"[]")}catch(e){history=[]}
+let favs=[];try{favs=JSON.parse(localStorage.getItem("tg_favs")||"[]")}catch(e){favs=[]}
+const toolLog=[];
 
 /* ============ MCP tool definitions (the manifest) ============ */
 const TOOLS=[
 {name:"search_restaurants",description:"Search restaurants by cuisine, dish keyword, minimum rating or veg-only preference. Returns matching restaurants with rating, ETA and area.",
  inputSchema:{type:"object",properties:{query:{type:"string",description:"Cuisine or dish keyword, e.g. 'biryani'"},veg_only:{type:"boolean"},min_rating:{type:"number"}}}},
-{name:"get_menu",description:"Get the full menu of a restaurant: item names, prices and veg/non-veg flags.",
+{name:"get_menu",description:"Get the full menu of a restaurant: item names, prices, veg/non-veg flags and nutrition (kcal, protein).",
  inputSchema:{type:"object",required:["restaurant_id"],properties:{restaurant_id:{type:"string"}}}},
 {name:"check_offers",description:"List coupon offers applicable to the current cart subtotal, with eligibility.",
  inputSchema:{type:"object",properties:{subtotal:{type:"number"}}}},
@@ -211,9 +360,9 @@ const impl={
    if(a.query){const q=a.query.toLowerCase();
      return r.cuisine.toLowerCase().includes(q)||r.name.toLowerCase().includes(q)||r.menu.some(m=>m[0].toLowerCase().includes(q))}
    return true});
-  return{count:list.length,restaurants:list.map(r=>({id:r.id,name:r.name,cuisine:r.cuisine,rating:r.rating,eta_min:r.eta,area:r.area}))}},
+  return{count:list.length,restaurants:list.map(r=>({id:r.id,name:r.name,cuisine:r.cuisine,rating:r.rating,eta_min:r.eta,area:r.area,price_for_two:r.price2}))}},
  get_menu(a){const r=findRest(a.restaurant_id);if(!r)return{error:"restaurant not found"};
-  return{restaurant:r.name,items:r.menu.map(m=>({name:m[0],price:m[1],veg:!!m[2]}))}},
+  return{restaurant:r.name,items:r.menu.map(m=>({name:m[0],price:m[1],veg:!!m[2],kcal:m[3],protein_g:m[4],spice:m[5]}))}},
  check_offers(a){const sub=a.subtotal!=null?a.subtotal:cartSubtotal();
   return{subtotal:sub,offers:Object.entries(COUPONS).map(([code,c])=>({code,description:c.desc,min_order:c.min,eligible:sub>=c.min}))}},
  add_to_cart(a){const r=findRest(a.restaurant_id);if(!r)return{error:"restaurant not found"};
@@ -222,7 +371,7 @@ const impl={
   if(cart.restaurantId&&cart.restaurantId!==a.restaurant_id){cart={restaurantId:null,items:{}};appliedCoupon=null;note="Cart cleared: switched restaurant"}
   cart.restaurantId=a.restaurant_id;
   cart.items[a.item_name]=(cart.items[a.item_name]||0)+Math.max(1,a.quantity|0);
-  renderCart();
+  renderCart();renderMenu();
   return{added:a.item_name,quantity:cart.items[a.item_name],restaurant:r.name,cart_subtotal:cartSubtotal(),...(note?{note}:{})}},
  apply_coupon(a){const code=String(a.code||"").toUpperCase(),c=COUPONS[code],sub=cartSubtotal();
   if(!c)return{error:"unknown coupon "+code};
@@ -234,16 +383,17 @@ const impl={
   const order={id:"TG-"+Math.floor(1000+Math.random()*9000),restaurant:r.name,
    items:Object.entries(cart.items).map(([n,q])=>({name:n,qty:q})),
    total:t.total,address:a.address||"Home",payment:a.payment_method||"UPI",
-   eta_min:r.eta,placed_at:new Date().toISOString(),step:0};
+   eta_min:r.eta,placed_at:new Date().toISOString(),step:0,rating:0,cancelled:false};
   currentOrder=order;history.unshift(order);
   try{localStorage.setItem("tg_history",JSON.stringify(history.slice(0,20)))}catch(e){}
-  cart={restaurantId:null,items:{}};appliedCoupon=null;renderCart();renderHistory();startTracking();
+  cart={restaurantId:null,items:{}};appliedCoupon=null;renderCart();renderMenu();renderHistory();startTracking();
   return{order_id:order.id,status:"confirmed",restaurant:r.name,total_paid:t.total,eta_min:r.eta,payment:order.payment}},
  track_order(a){const o=(currentOrder&&currentOrder.id===a.order_id)?currentOrder:history.find(h=>h.id===a.order_id);
   if(!o)return{error:"order not found"};
+  if(o.cancelled)return{order_id:o.id,status:"Cancelled",step:0,of:5,eta_min:0};
   const steps=["Order confirmed","Being prepared","Picked up by rider","On the way","Delivered"];
   const step=(currentOrder&&o.id===currentOrder.id)?currentOrder.step:4;
-  return{order_id:o.id,status:steps[step],step:step+1,of:5,eta_min:step>=4?0:Math.max(2,Math.round(o.eta_min*(4-step)/4))}}
+  return{order_id:o.id,status:steps[step],step:step+1,of:5,eta_min:step>=4?0:Math.max(1,Math.ceil(etaLeft/60)||Math.max(2,Math.round(o.eta_min*(4-step)/4)))}}
 };
 </script>
 <script>
@@ -255,8 +405,10 @@ async function callTool(name,args){
  card.innerHTML='<div class="th"><span class="spin"></span> MCP tool call · '+esc(name)+
   '<span class="st">calling…</span></div><pre>'+esc(JSON.stringify(args,null,1))+'</pre>';
  $("chat").appendChild(card);$("chat").scrollTop=$("chat").scrollHeight;
- await sleep(650+Math.random()*450);
+ await sleep(550+Math.random()*400);
  const result=impl[name](args);
+ toolLog.push({tool:name,arguments:args,result,at:new Date().toISOString()});
+ $("logCount").textContent=toolLog.length;
  card.querySelector(".spin").remove();
  const st=card.querySelector(".st");st.textContent=result.error?"error":"✓ done";st.className="st done";
  const pre=document.createElement("pre");pre.className="res";
@@ -264,89 +416,209 @@ async function callTool(name,args){
  card.appendChild(pre);$("chat").scrollTop=$("chat").scrollHeight;
  return result}
 function vegDot(v){return '<span class="vegdot'+(v?"":" nonveg")+'"></span>'}
+let toastTimer=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+async function copyText(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||"Copied")}
+ catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+  ta.select();document.execCommand("copy");ta.remove();toast(msg||"Copied")}}
+
+/* ============ Home ============ */
+function setAddress(v){address=v;toast("Delivering to: "+v)}
+function toggleFav(id,ev){if(ev)ev.stopPropagation();
+ favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];
+ try{localStorage.setItem("tg_favs",JSON.stringify(favs))}catch(e){}
+ renderHome();toast(favs.includes(id)?"Added to favourites":"Removed from favourites")}
+function renderHome(){
+ const q=($("homeSearch").value||"").toLowerCase().trim();
+ let list=RESTAURANTS.filter(r=>{
+   if(cuisineFilter==="Favourites"&&!favs.includes(r.id))return false;
+   if(cuisineFilter!=="All"&&cuisineFilter!=="Favourites"&&r.cuisine!==cuisineFilter)return false;
+   if(q)return r.name.toLowerCase().includes(q)||r.cuisine.toLowerCase().includes(q)||
+     r.area.toLowerCase().includes(q)||r.menu.some(m=>m[0].toLowerCase().includes(q));
+   return true});
+ if(sortMode==="rating")list.sort((a,b)=>b.rating-a.rating);
+ if(sortMode==="fastest")list.sort((a,b)=>a.eta-b.eta);
+ if(sortMode==="cheapest")list.sort((a,b)=>a.price2-b.price2);
+ $("restGrid").innerHTML=list.length?list.map(r=>
+  '<article class="rcard" onclick="openMenu(\''+r.id+'\')"><div class="top"><div><h3>'+esc(r.name)+
+  '</h3><div class="cuisine">'+esc(r.cuisine)+' · '+esc(r.area)+'</div></div>'+
+  '<button class="heart'+(favs.includes(r.id)?" on":"")+'" title="Favourite" onclick="toggleFav(\''+r.id+'\',event)">♥</button></div>'+
+  '<div class="meta"><span><b>★ '+r.rating+'</b></span><span><b>'+r.eta+' min</b></span><span>'+money(r.price2)+' for two</span></div>'+
+  '<span class="offer">'+esc(r.offer)+'</span></article>').join("")
+  :'<p class="empty">No restaurants match. Try clearing the search or picking another cuisine.</p>'}
+function openMenu(id){openMenuId=id;renderMenu();
+ $("menuPanel").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function qtyInCart(restId,name){return cart.restaurantId===restId?(cart.items[name]||0):0}
+function renderMenu(){const r=findRest(openMenuId);if(!r){$("menuPanel").classList.add("hidden");return}
+ $("menuPanel").classList.remove("hidden");
+ $("menuTitle").textContent=r.name+" — menu";
+ $("menuList").innerHTML=r.menu.map(m=>{const q=qtyInCart(r.id,m[0]);
+  const ctrl=q===0
+   ?'<button class="addbtn" onclick="addFromUI(\''+r.id+'\',\''+esc(m[0]).replace(/'/g,"\\'")+'\')">ADD</button>'
+   :'<span class="stepper"><button onclick="setQty(\''+esc(m[0]).replace(/'/g,"\\'")+'\',-1)">−</button><span class="q">'+q+'</span><button onclick="setQty(\''+esc(m[0]).replace(/'/g,"\\'")+'\',1)">+</button></span>';
+  return '<div class="dish"><div><div class="nm">'+vegDot(m[2])+esc(m[0])+(m[6]?'<span class="tag">Bestseller</span>':"")+
+   '</div><div class="sub">'+m[3]+' kcal · '+m[4]+'g protein'+(m[5]?" · "+"🌶".repeat(m[5]):"")+
+   '</div><div class="pr">'+money(m[1])+'</div></div>'+ctrl+'</div>'}).join("")}
+function addFromUI(restId,name){const res=impl.add_to_cart({restaurant_id:restId,item_name:name,quantity:1});
+ if(res.error){toast(res.error);return}
+ toast(name+" added · cart "+money(cartSubtotal()))}
+function setQty(name,delta){if(!cart.restaurantId)return;
+ const q=(cart.items[name]||0)+delta;
+ if(q<=0)delete cart.items[name];else cart.items[name]=q;
+ if(!Object.keys(cart.items).length){cart.restaurantId=null;appliedCoupon=null}
+ renderCart();renderMenu()}
 
 /* ============ Cart / history / tracking rendering ============ */
 function renderCart(){const r=findRest(cart.restaurantId),box=$("cartItems"),tot=$("cartTot");
  $("cartRest").textContent=r?r.name:"—";
  const entries=Object.entries(cart.items);
  if(!r||!entries.length){box.innerHTML='<p class="empty">Your cart is empty. Ask the assistant for something tasty.</p>';
-  tot.innerHTML="";$("checkoutBtn").disabled=true;return}
+  tot.innerHTML="";$("checkoutBtn").disabled=true;
+  $("fdWrap").classList.add("hidden");$("cartOpts").classList.add("hidden");$("shareBtn").classList.add("hidden");return}
  box.innerHTML=entries.map(([n,q])=>{const it=r.menu.find(m=>m[0]===n);
-  return '<div class="cartrow"><span>'+vegDot(it[2])+esc(n)+' <span class="q">× '+q+'</span></span><span>'+money(it[1]*q)+'</span></div>'}).join("");
+  return '<div class="cartrow"><span>'+vegDot(it[2])+esc(n)+'</span>'+
+   '<span class="stepper"><button onclick="setQty(\''+esc(n).replace(/'/g,"\\'")+'\',-1)">−</button><span class="q">'+q+
+   '</span><button onclick="setQty(\''+esc(n).replace(/'/g,"\\'")+'\',1)">+</button></span>'+
+   '<span style="min-width:56px;text-align:right;font-weight:600">'+money(it[1]*q)+'</span></div>'}).join("");
  const t=cartTotals();
- tot.innerHTML='<div><span>Subtotal</span><span>'+money(t.subtotal)+'</span></div>'+
+ $("fdWrap").classList.remove("hidden");
+ if(t.subtotal>=499){$("fdText").innerHTML="<b>Free delivery unlocked</b>";$("fdBar").style.width="100%"}
+ else{$("fdText").innerHTML="Add <b>"+money(499-t.subtotal)+"</b> more for free delivery";
+  $("fdBar").style.width=Math.round(t.subtotal/499*100)+"%"}
+ tot.innerHTML='<div><span>Item total</span><span>'+money(t.subtotal)+'</span></div>'+
   (t.discount?'<div class="save"><span>Coupon '+esc(appliedCoupon)+'</span><span>−'+money(t.discount)+'</span></div>':"")+
   '<div><span>Delivery'+(t.delivery===0?' (free)':'')+'</span><span>'+money(t.delivery)+'</span></div>'+
   '<div><span>GST (5%)</span><span>'+money(t.gst)+'</span></div>'+
-  '<div class="grand"><span>To pay</span><span>'+money(t.total)+'</span></div>';
- $("checkoutBtn").disabled=false}
+  '<div class="grand"><span>To pay</span><span>'+money(t.total)+'</span></div>'+
+  (t.discount?'<div class="save"><span>You save</span><span>'+money(t.discount+(t.subtotal>=499?40:0))+'</span></div>':"");
+ $("checkoutBtn").disabled=false;$("cartOpts").classList.remove("hidden");$("shareBtn").classList.remove("hidden")}
+function shareCart(){if(!cart.restaurantId)return;
+ const payload=btoa(unescape(encodeURIComponent(JSON.stringify(cart))));
+ copyText(location.origin+location.pathname+"#cart="+payload,"Group cart link copied — friends open it to see this cart")}
 function renderHistory(){const box=$("history");
- if(!history.length){box.innerHTML='<p class="empty">No orders yet. Place one from the Assistant tab, then reorder it here in one tap.</p>';return}
- box.innerHTML=history.map((o,i)=>'<div class="orderrow"><span><b>'+esc(o.id)+'</b> · '+esc(o.restaurant)+'<br>'+
-  '<span style="color:var(--mut)">'+o.items.map(x=>esc(x.name)+" × "+x.qty).join(", ")+' · '+money(o.total)+'</span></span>'+
+ if(!history.length){box.innerHTML='<p class="empty">No orders yet. Place one, then reorder it here in one tap.</p>';return}
+ box.innerHTML=history.map((o,i)=>'<div class="orderrow"><span><b>'+esc(o.id)+'</b> · '+esc(o.restaurant)+
+  (o.cancelled?' <span style="color:#b91c1c;font-weight:700">Cancelled</span>':"")+
+  (o.rating?' <span style="color:#f59e0b">'+"★".repeat(o.rating)+'</span>':"")+'<br>'+
+  '<span style="color:var(--mut)">'+o.items.map(x=>esc(x.name)+" × "+x.qty).join(", ")+' · '+money(o.total)+
+  ' · '+new Date(o.placed_at).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+'</span></span>'+
   '<button onclick="reorder('+i+')">Reorder</button></div>').join("")}
 const TRACK_STEPS=[["Order confirmed","Restaurant accepted your order"],["Being prepared","Your food is on the stove"],
  ["Picked up by rider","Rider has your order"],["On the way","Almost there — keep your phone handy"],["Delivered","Enjoy your meal"]];
+const ROUTE_PTS=[[25,125],[95,95],[120,52],[165,45],[235,52],[295,28]];
 function renderTracking(){if(!currentOrder)return;
- $("trackPanel").classList.remove("hidden");$("trackId").textContent=currentOrder.id+" · "+currentOrder.restaurant;
- $("timeline").innerHTML=TRACK_STEPS.map((s,i)=>'<div class="tstep '+(i<currentOrder.step?"done":i===currentOrder.step?"now":"")+
-  '"><span class="dot"></span><span><b>'+s[0]+'</b><small>'+s[1]+'</small></span></div>').join("")}
-function startTracking(){renderTracking();clearInterval(trackTimer);
- trackTimer=setInterval(()=>{if(!currentOrder||currentOrder.step>=4){clearInterval(trackTimer);return}
-  currentOrder.step++;renderTracking();
-  if(currentOrder.step===4)addMsg("🎉 Order <b>"+esc(currentOrder.id)+"</b> delivered. Enjoy your meal! Say <b>reorder</b> anytime to repeat it.","bot")},9000)}
-
+ $("trackPanel").classList.remove("hidden");
+ $("trackId").textContent=currentOrder.id+" · "+currentOrder.restaurant;
+ const frac=currentOrder.cancelled?0:currentOrder.step/4;
+ $("routeDone").style.strokeDashoffset=String(420*(1-frac));
+ const seg=Math.min(ROUTE_PTS.length-2,Math.floor(frac*(ROUTE_PTS.length-1)));
+ const local=frac*(ROUTE_PTS.length-1)-seg;
+ const x=ROUTE_PTS[seg][0]+(ROUTE_PTS[seg+1][0]-ROUTE_PTS[seg][0])*local;
+ const y=ROUTE_PTS[seg][1]+(ROUTE_PTS[seg+1][1]-ROUTE_PTS[seg][1])*local;
+ const dot=$("riderDot");dot.setAttribute("cx",x);dot.setAttribute("cy",y);
+ $("etaText").innerHTML=currentOrder.cancelled?"Order cancelled":
+   currentOrder.step>=4?"Delivered <span>· enjoy your meal</span>":
+   "Arriving in ~"+Math.max(1,Math.ceil(etaLeft/60))+" min <span>· to "+esc(currentOrder.address)+"</span>";
+ $("timeline").innerHTML=TRACK_STEPS.map((s,i)=>'<div class="tstep '+(i<currentOrder.step?"done":i===currentOrder.step&&!currentOrder.cancelled?"now":"")+
+  '"><span class="dot"></span><span><b>'+s[0]+'</b><small>'+s[1]+'</small></span></div>').join("");
+ $("cancelBtn").classList.toggle("hidden",!(currentOrder.step<2&&!currentOrder.cancelled));
+ $("rateBox").classList.toggle("hidden",!(currentOrder.step>=4&&!currentOrder.cancelled));
+ [...$("rateBox").querySelectorAll("button")].forEach((b,i)=>b.classList.toggle("on",i<(currentOrder.rating||0)))}
+function startTracking(){etaLeft=currentOrder.eta_min*60;renderTracking();clearInterval(trackTimer);
+ let ticks=0;
+ trackTimer=setInterval(()=>{if(!currentOrder||currentOrder.cancelled||currentOrder.step>=4){clearInterval(trackTimer);return}
+  ticks++;etaLeft=Math.max(0,etaLeft-15);
+  if(ticks%3===0&&currentOrder.step<4)currentOrder.step++;
+  renderTracking();
+  if(currentOrder.step===4){clearInterval(trackTimer);
+   addMsg("🎉 Order <b>"+esc(currentOrder.id)+"</b> delivered. Enjoy your meal! Rate it in the tracking panel, or say <b>reorder</b> to repeat it.","bot");
+   toast("Order delivered")}},3000)}
+function cancelOrder(){if(!currentOrder||currentOrder.step>=2)return;
+ currentOrder.cancelled=true;clearInterval(trackTimer);
+ const h=history.find(x=>x.id===currentOrder.id);if(h)h.cancelled=true;
+ try{localStorage.setItem("tg_history",JSON.stringify(history.slice(0,20)))}catch(e){}
+ renderTracking();renderHistory();toast("Order cancelled (demo — no charge was made)")}
+function rateOrder(n){if(!currentOrder)return;currentOrder.rating=n;
+ const h=history.find(x=>x.id===currentOrder.id);if(h)h.rating=n;
+ try{localStorage.setItem("tg_history",JSON.stringify(history.slice(0,20)))}catch(e){}
+ renderTracking();renderHistory();toast("Thanks for rating "+n+"★")}
+</script>
+<script>
 /* ============ Rule-based NLU (stand-in for the AI client) ============ */
-const NUMWORDS={one:1,two:2,three:3,four:4,five:5,six:6,a:1,an:1};
+/* Understands English + Hinglish phrasing; replies stay in professional English. */
+const NUMWORDS={one:1,two:2,three:3,four:4,five:5,six:6,a:1,an:1,ek:1,do:2,teen:3,chaar:4,paanch:5};
 function parseRequest(text){
  const t=" "+text.toLowerCase().replace(/[^a-z0-9₹ ]/g," ")+" ";
- const budgetM=t.match(/(?:under|below|within|max|budget(?: of)?)\s*(?:rs|₹)?\s*(\d{2,5})/);
+ const budgetM=t.match(/(?:under|below|within|max|budget(?: of)?)\s*(?:rs|₹)?\s*(\d{2,5})/)||
+   t.match(/(?:rs|₹)?\s*(\d{2,5})\s*(?:ke andar|tak|ke neeche|se kam)/);
  const vegOnly=/\bveg( only|etarian)?\b/.test(t)&&!/\bnon ?veg\b/.test(t);
- // find menu items mentioned, longest name first so "garlic naan" beats "naan"
  const all=[];RESTAURANTS.forEach(r=>r.menu.forEach(m=>all.push({r,m})));
  all.sort((x,y)=>y.m[0].length-x.m[0].length);
- const found=[],usedRest=new Set();let hay=t;
+ const found=[];let hay=t;
  for(const pass of[0,1])for(const{r,m}of all){const key=m[0].toLowerCase();
-   // pass 0: full menu names; pass 1: shorthands e.g. "naan", "biryani"
    const words=key.split(" ");
    const shorthands=pass===0?[key]:[words.slice(-2).join(" "),words[words.length-1]];
    for(const s of shorthands){if(s.length<4)continue;
      const idx=hay.indexOf(" "+s+" ");if(idx<0)continue;
      if(vegOnly&&!m[2]){hay=hay.replace(" "+s+" "," ");break}
-     // quantity: number right before the item, e.g. "2 butter chicken"
-     const before=hay.slice(Math.max(0,idx-14),idx);
-     const qm=before.match(/(\d+|one|two|three|four|five|six)\s*$/);
+     const before=hay.slice(Math.max(0,idx-16),idx);
+     const qm=before.match(/(\d+|one|two|three|four|five|six|ek|do|teen|chaar|paanch)\s*$/);
      const qty=qm?(NUMWORDS[qm[1]]||parseInt(qm[1],10)||1):1;
      if(!found.some(f=>f.m[0]===m[0]))found.push({r,m,qty});
-     usedRest.add(r.id);hay=hay.replace(" "+s+" "," ");break}}
+     hay=hay.replace(" "+s+" "," ");break}}
  const cuisines=["north indian","south indian","pizza","chinese","burgers","biryani","healthy","desserts","dosa","burger","noodles","dessert","salad","momos"];
  const cuisine=cuisines.find(c=>t.includes(c));
  const couponM=t.match(/\b(first50|genie100|freedel)\b/);
  return{budget:budgetM?parseInt(budgetM[1],10):null,vegOnly,found,cuisine:cuisine||null,
   coupon:couponM?couponM[1].toUpperCase():null,
-  wantsOrder:/\b(place|confirm|checkout|order it|pay)\b/.test(t)&&!/^order \d/.test(text.toLowerCase()),
-  wantsTrack:/\b(track|where is|status|eta)\b/.test(t),
-  wantsReorder:/\breorder\b|same as (last|before)|repeat/.test(t),
+  sort:/\b(cheapest|sasta|sasti|kam daam)\b/.test(t)?"cheapest":
+       /\b(fastest|jaldi|quick|quickest)\b/.test(t)?"fastest":
+       /\b(best|top rated|highest rated|acha|accha)\b/.test(t)?"rating":null,
+  spice:/\b(spicy|teekha|teekhi|mirchi)\b/.test(t)&&!/\b(kam|less|no|nahi)\b[^.]*\b(teekha|spicy)\b/.test(t)?"hot":
+        /\b(less spicy|kam teekha|mild|no spice)\b/.test(t)?"mild":null,
+  wantsOrder:/\b(place|confirm|checkout|order it|pay|order kar|order kardo|mangwa|manga de|bhej de)\b/.test(t)&&
+    !/^order \d/.test(text.toLowerCase())&&!found.length,
+  wantsTrack:/\b(track|where is|status|eta|kahan|kab aayega|kab ayega)\b/.test(t),
+  wantsReorder:/\breorder\b|same as (last|before)|repeat|phir se wahi|wahi wala/.test(t),
   wantsOffers:/\b(offer|coupon|discount|deal)s?\b/.test(t),
-  wantsMenu:/\bmenu\b/.test(t),wantsSearch:/\b(find|search|show|near|restaurant|hungry|eat|food)\b/.test(t)}}
+  wantsCart:/\b(what'?s in my cart|my cart|cart me kya|cart dikha|show cart)\b/.test(t),
+  wantsClear:/\b(clear|empty) (my )?cart\b|cart (khali|saaf) kar/.test(t),
+  wantsRemove:/\b(remove|hata|nikal|delete)\b/.test(t),
+  wantsMenu:/\bmenu\b/.test(t),
+  wantsSearch:/\b(find|search|show|near|restaurant|hungry|eat|food|bhook|khana|kuch kha)\b/.test(t)}}
 </script>
 <script>
 /* ============ Assistant orchestration: NLU -> MCP tool calls ============ */
-let busy=false;
+let busy=false,pendingReorder=null;
 function bestCoupon(sub){let best=null,bestSave=0;
  for(const[code,c]of Object.entries(COUPONS)){if(sub<c.min)continue;
   const save=c.calc(sub)+(c.freeDel&&sub<499?40:0);
   if(save>bestSave){bestSave=save;best=code}}return best}
 async function summariseCart(extra){const t=cartTotals(),r=findRest(cart.restaurantId);
+ if(!r){addMsg("Your cart is empty.","bot");return}
  addMsg((extra||"")+"Cart at <b>"+esc(r.name)+"</b>: "+
   Object.entries(cart.items).map(([n,q])=>esc(n)+" × "+q).join(", ")+
-  ".<br>Subtotal "+money(t.subtotal)+(t.discount?", coupon "+esc(appliedCoupon)+" saves "+money(t.discount):"")+
-  ", delivery "+money(t.delivery)+", GST "+money(t.gst)+". <b>Total "+money(t.total)+"</b>.<br>Say <b>place my order</b> to confirm, or add more items.","bot")}
+  ".<br>Item total "+money(t.subtotal)+(t.discount?", coupon "+esc(appliedCoupon)+" saves "+money(t.discount):"")+
+  ", delivery "+money(t.delivery)+", GST "+money(t.gst)+". <b>Total "+money(t.total)+"</b>."+
+  (t.subtotal<499?"<br>Add "+money(499-t.subtotal)+" more for free delivery.":"")+
+  "<br>Say <b>place my order</b> to confirm, or add more items.","bot")}
 async function handle(text){
  const p=parseRequest(text);
+ if(p.wantsClear){cart={restaurantId:null,items:{}};appliedCoupon=null;renderCart();renderMenu();
+   addMsg("Cart cleared. What are you craving instead?","bot");return}
+ if(p.wantsRemove&&p.found.length){
+   const removed=[];
+   for(const f of p.found)if(cart.items[f.m[0]]){delete cart.items[f.m[0]];removed.push(f.m[0])}
+   if(!Object.keys(cart.items).length){cart.restaurantId=null;appliedCoupon=null}
+   renderCart();renderMenu();
+   if(removed.length)await summariseCart("Removed "+removed.map(esc).join(", ")+". ");
+   else addMsg("That item is not in your cart.","bot");
+   return}
+ if(p.wantsCart){await summariseCart("");return}
  if(p.wantsReorder){
    if(!history.length){addMsg("No past orders yet — order something first and I will remember it for one-tap reorder.","bot");return}
-   const last=history[0],r=RESTAURANTS.find(x=>x.name===last.restaurant);
+   const last=pendingReorder||history.find(h=>!h.cancelled)||history[0];pendingReorder=null,r=RESTAURANTS.find(x=>x.name===last.restaurant);
    addMsg("Reordering your last meal from <b>"+esc(last.restaurant)+"</b> ("+esc(last.id)+").","bot");
    for(const it of last.items)await callTool("add_to_cart",{restaurant_id:r.id,item_name:it.name,quantity:it.qty});
    await callTool("check_offers",{subtotal:cartSubtotal()});
@@ -364,12 +636,15 @@ async function handle(text){
  if(p.wantsOrder&&cartSubtotal()>0){
    await callTool("check_offers",{subtotal:cartSubtotal()});
    if(!appliedCoupon){const bc=bestCoupon(cartSubtotal());if(bc)await callTool("apply_coupon",{code:bc})}
-   const res=await callTool("place_order",{address:"Home",payment_method:"UPI"});
+   const pay=(document.querySelector('input[name="pay"]:checked')||{}).value||"UPI";
+   const sched=$("schedSel").value;
+   const res=await callTool("place_order",{address:address+(sched?" ("+sched+")":""),payment_method:pay});
    if(res.error){addMsg(esc(res.error),"bot");return}
-   addMsg("✅ Order placed! <b>"+esc(res.order_id)+"</b> from "+esc(res.restaurant)+" · paid "+money(res.total_paid)+
-     " via UPI (simulated) · arriving in ~"+res.eta_min+" min. Watch live tracking on the right, or ask me to <b>track</b> it.","bot");return}
+   addMsg("✅ Order placed! <b>"+esc(res.order_id)+"</b> from "+esc(res.restaurant)+" · "+money(res.total_paid)+
+     " via "+esc(pay.replace(/_/g," "))+" (simulated) · arriving in ~"+res.eta_min+" min"+(sched?", "+esc(sched):"")+
+     ". Watch live tracking on the right, or ask me to <b>track</b> it.","bot");
+   toast("Order "+res.order_id+" confirmed");return}
  if(p.found.length){
-   // pick the restaurant covering the most requested items
    const counts={};p.found.forEach(f=>counts[f.r.id]=(counts[f.r.id]||0)+1);
    const restId=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
    const r=findRest(restId),mine=p.found.filter(f=>f.r.id===restId),skipped=p.found.filter(f=>f.r.id!==restId);
@@ -381,41 +656,63 @@ async function handle(text){
    let note="";
    if(skipped.length)note="Note: "+skipped.map(f=>esc(f.m[0])).join(", ")+" is from another restaurant, so I kept this order to "+esc(r.name)+" only. ";
    if(p.vegOnly)note+="Veg-only filter applied. ";
+   if(p.spice==="hot")note+="Noted: extra spicy. ";
+   if(p.spice==="mild")note+="Noted: keep it mild. ";
    const t=cartTotals();
-   if(p.budget&&t.total>p.budget)note+="⚠️ Total "+money(t.total)+" is over your "+money(p.budget)+" budget — say what to remove, or I can suggest a lighter combo. ";
+   if(p.budget&&t.total>p.budget)note+="⚠️ Total "+money(t.total)+" is over your "+money(p.budget)+" budget — say what to remove (e.g. \"remove naan\"), or I can suggest a lighter combo. ";
    else if(p.budget)note+="Within your "+money(p.budget)+" budget. ";
    await summariseCart(note);return}
  if(p.wantsOffers){
    const res=await callTool("check_offers",{subtotal:cartSubtotal()});
+   const bc=bestCoupon(cartSubtotal());
    addMsg("Current offers:<br>"+res.offers.map(o=>"<b>"+o.code+"</b> — "+esc(o.description)+
      " (min "+money(o.min_order)+")"+(o.eligible?" ✓ eligible now":"")).join("<br>")+
-     "<br>Just say the code and I will apply it.","bot");return}
- if(p.cuisine||p.wantsSearch||p.wantsMenu){
+     (bc?"<br>Best for your cart right now: <b>"+bc+"</b> — say the code and I will apply it."
+        :"<br>Add items to your cart and I will pick the best one automatically."),"bot");return}
+ if(p.cuisine||p.wantsSearch||p.wantsMenu||p.sort){
    const args={};if(p.cuisine)args.query=p.cuisine;if(p.vegOnly)args.veg_only=true;
+   if(p.sort==="rating")args.min_rating=4.5;
    const res=await callTool("search_restaurants",args);
    if(!res.count){addMsg("No restaurants match that. Try biryani, pizza, dosa or burgers.","bot");return}
-   const top=res.restaurants.slice().sort((a,b)=>b.rating-a.rating)[0];
+   let ranked=res.restaurants.slice();
+   if(p.sort==="cheapest")ranked.sort((a,b)=>a.price_for_two-b.price_for_two);
+   else if(p.sort==="fastest")ranked.sort((a,b)=>a.eta_min-b.eta_min);
+   else ranked.sort((a,b)=>b.rating-a.rating);
+   const top=ranked[0];
    const menu=await callTool("get_menu",{restaurant_id:top.id});
    let items=menu.items.filter(i=>!p.vegOnly||i.veg);
+   if(p.spice==="hot")items=items.filter(i=>i.spice>=2).concat(items.filter(i=>i.spice<2));
+   if(p.spice==="mild")items=items.filter(i=>i.spice<=1);
    if(p.budget)items=items.filter(i=>i.price<=p.budget);
-   addMsg("Top pick: <b>"+esc(top.name)+"</b> ("+esc(top.cuisine)+", ★"+top.rating+", "+top.eta_min+" min, "+esc(top.area)+").<br>"+
-     items.map(i=>vegDot(i.veg)+esc(i.name)+" — "+money(i.price)).join("<br>")+
-     "<br><br>Other matches: "+res.restaurants.filter(x=>x.id!==top.id).map(x=>esc(x.name)+" ★"+x.rating).join(", ")+
-     ".<br>Tell me what to order, e.g. <b>\"2 "+esc(items[0].name.toLowerCase())+"\"</b>.","bot");return}
- addMsg("I can order food for you through MCP tools. Try:<br>• <b>\"order 2 butter chicken and naan under 600\"</b><br>• <b>\"veg only dosa under 300\"</b><br>• <b>\"show offers\"</b>, <b>\"reorder\"</b>, <b>\"track my order\"</b>","bot")}
+   if(!items.length)items=menu.items.slice(0,4);
+   const why=p.sort==="cheapest"?"Cheapest option":p.sort==="fastest"?"Fastest option":"Top pick";
+   addMsg(why+": <b>"+esc(top.name)+"</b> ("+esc(top.cuisine)+", ★"+top.rating+", "+top.eta_min+" min, "+money(top.price_for_two)+" for two, "+esc(top.area)+").<br>"+
+     items.map(i=>vegDot(i.veg)+esc(i.name)+" — "+money(i.price)+" <span style='color:var(--mut)'>("+i.kcal+" kcal)</span>").join("<br>")+
+     (ranked.length>1?"<br><br>Also matching: "+ranked.slice(1).map(x=>esc(x.name)+" ★"+x.rating+" · "+x.eta_min+" min").join(", ")+".":"")+
+     "<br>Tell me what to order, e.g. <b>\"2 "+esc(items[0].name.toLowerCase())+"\"</b>.","bot");return}
+ addMsg("I can order food for you through MCP tools. Try:<br>• <b>\"order 2 butter chicken and naan under 600\"</b><br>• <b>\"veg only dosa under 300\"</b><br>• <b>\"sabse sasta khana dikha\"</b> (cheapest), <b>\"jaldi wala restaurant\"</b> (fastest)<br>• <b>\"show offers\"</b>, <b>\"what's in my cart\"</b>, <b>\"reorder\"</b>, <b>\"track my order\"</b>","bot")}
 async function userSay(text){if(busy||!text.trim())return;busy=true;
  showTab("chat");addMsg(esc(text),"user");
  try{await handle(text)}catch(e){addMsg("Something went wrong: "+esc(e.message),"bot")}
  busy=false}
+function reorder(i){const o=history[i];if(!o)return;pendingReorder=o;
+ userSay("reorder")}
 $("composer").addEventListener("submit",e=>{e.preventDefault();
  const v=$("input").value;$("input").value="";userSay(v)});
 
 /* ============ Tabs, registry, code view, init ============ */
-function showTab(name){["chat","tools","code","orders"].forEach(n=>{
+function showTab(name){["home","chat","tools","code","orders"].forEach(n=>{
  $("view"+n[0].toUpperCase()+n.slice(1)).classList.toggle("hidden",n!==name);
- $("tabBtn"+n[0].toUpperCase()+n.slice(1)).classList.toggle("on",n===name)})}
+ $("tabBtn"+n[0].toUpperCase()+n.slice(1)).classList.toggle("on",n===name)});
+ document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
+ if(name==="chat")setTimeout(()=>$("input").focus(),60)}
 $("registry").innerHTML=TOOLS.map(t=>'<div class="toolcard"><h3>'+esc(t.name)+'</h3><p>'+esc(t.description)+
  '</p><pre>inputSchema: '+esc(JSON.stringify(t.inputSchema,null,1))+'</pre></div>').join("");
+function copyMcpConfig(){copyText(JSON.stringify({mcpServers:{"twiggy-genie":
+ {command:"node",args:["/absolute/path/to/twiggy-genie/server/index.js"]}}},null,2),
+ "MCP config copied — paste it into Claude Desktop or Cursor settings")}
+function exportLog(){if(!toolLog.length){toast("No tool calls yet — ask the assistant for something first");return}
+ copyText(JSON.stringify(toolLog,null,2),"Tool-call log copied ("+toolLog.length+" calls)")}
 const SERVER_SNIPPET=[
 "// server/index.js — Twiggy Genie MCP server (Node, stdio transport)",
 "import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';",
@@ -430,7 +727,7 @@ const SERVER_SNIPPET=[
 "    min_rating: z.number().optional() },",
 "  async (args) => reply(searchRestaurants(args)));",
 "",
-"server.tool('get_menu', 'Full menu with prices and veg flags',",
+"server.tool('get_menu', 'Full menu with prices, veg flags, nutrition',",
 "  { restaurant_id: z.string() },",
 "  async ({ restaurant_id }) => reply(getMenu(restaurant_id)));",
 "",
@@ -448,10 +745,37 @@ const SERVER_SNIPPET=[
 ].join("\n");
 $("serverCode").textContent=SERVER_SNIPPET;
 const CHIPS=["Order 2 butter chicken and garlic naan under 900","Veg only dosa under 300",
- "Show me biryani places","What offers do I have?","Reorder my last meal","Track my order"];
+ "Sabse sasta khana dikha","Jaldi wala restaurant batao","What offers do I have?",
+ "What's in my cart?","Reorder my last meal","Track my order"];
 $("chips").innerHTML=CHIPS.map(c=>'<button onclick="userSay(this.textContent)">'+esc(c)+'</button>').join("");
-renderCart();renderHistory();
-addMsg("Hi, I am <b>Genie</b>. I order food by calling Twiggy Genie's <b>MCP tools</b> — you will see every tool call, its JSON arguments and result, exactly as any AI assistant would make them.<br><br>Tell me what you are craving, your budget, or dietary needs. For example: <b>\"order 2 butter chicken and naan under 600\"</b> or <b>\"veg only, something light under 300\"</b>.","bot");
+const CUISINES=["All","Favourites",...new Set(RESTAURANTS.map(r=>r.cuisine))];
+$("cuisineChips").innerHTML=CUISINES.map(c=>'<button data-c="'+esc(c)+'" class="'+(c==="All"?"on":"")+
+ '" onclick="setCuisine(this)">'+esc(c)+'</button>').join("");
+function setCuisine(btn){cuisineFilter=btn.dataset.c;
+ document.querySelectorAll("#cuisineChips button").forEach(b=>b.classList.toggle("on",b===btn));renderHome()}
+const SORTS=[["rating","Top rated"],["fastest","Fastest"],["cheapest","Cheapest"]];
+$("sortChips").innerHTML=SORTS.map(([v,l])=>'<button data-s="'+v+'" class="'+(v==="rating"?"on":"")+
+ '" onclick="setSort(this)">'+l+'</button>').join("");
+function setSort(btn){sortMode=btn.dataset.s;
+ document.querySelectorAll("#sortChips button").forEach(b=>b.classList.toggle("on",b===btn));renderHome()}
+(function init(){
+ const h=new Date().getHours();
+ $("greeting").textContent=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+ $("restGrid").innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+ setTimeout(renderHome,450);
+ renderCart();renderHistory();
+ if(location.hash.startsWith("#cart=")){
+   try{
+     const shared=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
+     if(shared&&findRest(shared.restaurantId)){cart=shared;renderCart();openMenu(shared.restaurantId);
+       toast("Shared group cart loaded")}
+   }catch(e){}}
+ addMsg("Hi, I am <b>Genie</b>. I order food by calling Twiggy Genie's <b>MCP tools</b> — you will see every tool call, its JSON arguments and result, exactly as any AI assistant would make them.<br><br>Tell me what you are craving, your budget, or dietary needs — English or Hinglish both work. For example: <b>\"2 butter chicken manga de, 900 ke andar\"</b> or <b>\"veg only, something light under 300\"</b>.","bot");
+ document.addEventListener("keydown",e=>{
+   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();showTab("chat")}
+   else if(e.key==="/"&&!/input|select|textarea/i.test(document.activeElement.tagName)){
+     e.preventDefault();showTab("home");$("homeSearch").focus()}});
+})();
 </script>
 </body>
 </html>

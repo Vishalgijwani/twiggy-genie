@@ -6,29 +6,30 @@
 <title>Twiggy Genie — Order food from any AI assistant, over MCP</title>
 <meta name="description" content="Twiggy Genie exposes food ordering as Model Context Protocol (MCP) tools, so any AI assistant can search restaurants, build a cart, apply coupons, place and track orders.">
 <style>
-:root{--ink:#000;--mut:#6b6b6b;--line:#e8e8e8;--soft:#f6f6f6;--ok:#0e7a3d;--blue:#276ef1;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sheetH:54dvh}
+:root{--ink:#000;--mut:#6b6b6b;--line:#e8e8e8;--soft:#f6f6f6;--ok:#0e7a3d;--blue:#276ef1;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sheetH:54dvh;--col:min(460px,100vw)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.45;overflow:hidden;background:#e9e9e9;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.45;overflow:hidden;background:#cfd3d8;background-image:radial-gradient(1200px 700px at 50% 0%,#e3e6ea,#c6cbd1);-webkit-font-smoothing:antialiased}
 button{font-family:inherit;cursor:pointer}
 input,select{font-family:inherit}
 .hidden{display:none!important}
 /* ---------- Map ---------- */
-#mapWrap{position:fixed;inset:0}
+#mapWrap{position:fixed;top:0;bottom:0;left:50%;width:var(--col);transform:translateX(-50%);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 0 60px rgba(0,0,0,.35);overflow:hidden;background:#e8ebee}
 #map{width:100%;height:100%;display:block}
 .pin{cursor:pointer}
-.pin .chip{fill:#fff;stroke:#d9d9d9;stroke-width:1.5;filter:drop-shadow(0 2px 5px rgba(0,0,0,.25))}
-.pin text{font-size:25px;font-weight:700;fill:#000;text-anchor:middle;pointer-events:none}
-.pin .tail{fill:#fff}
+.pin .chip{fill:#fff;stroke:#c4c4c4;stroke-width:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
+.pin text{font-size:13.5px;font-weight:700;fill:#000;text-anchor:middle;pointer-events:none}
+.pin .tail{fill:#fff;stroke:#c4c4c4;stroke-width:.75}
 .pin.sel .chip{fill:#000;stroke:#000}
 .pin.sel text{fill:#fff}
 .pin.sel .tail{fill:#000}
 .pin.dim{opacity:.35}
-.arealabel{font-size:24px;fill:#9a9a9a;font-weight:600;letter-spacing:.06em;text-anchor:middle}
-#routePath{fill:none;stroke:#bdbdbd;stroke-width:7;stroke-linecap:round;stroke-dasharray:2 14}
-#routeDone{fill:none;stroke:#000;stroke-width:7;stroke-linecap:round}
+.arealabel{font-size:15px;fill:#8b929c;font-weight:700;letter-spacing:.14em;text-anchor:middle}
+.roadlabel{font-size:10.5px;fill:#a6adb6;font-weight:600;letter-spacing:.08em;text-anchor:middle}
+#routePath{fill:none;stroke:#b9bfc7;stroke-width:5;stroke-linecap:round;stroke-dasharray:2 14}
+#routeDone{fill:none;stroke:#000;stroke-width:5;stroke-linecap:round}
 /* ---------- Top overlay ---------- */
-.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:flex-start;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 0;pointer-events:none}
+.topbar{position:fixed;top:0;left:50%;width:var(--col);transform:translateX(-50%);z-index:20;display:flex;align-items:flex-start;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 0;pointer-events:none}
 .topbar>*{pointer-events:auto}
 .brand{background:#000;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;letter-spacing:-.02em;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center}
 .brand span{font-weight:500;color:#c9c9c9;font-size:12px;font-family:var(--mono)}
@@ -36,7 +37,7 @@ input,select{font-family:inherit}
 .iconbtn{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center}
 .iconbtn svg{width:20px;height:20px;stroke:#000;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .iconbtn:active{background:#eee}
-.searchwrap{position:fixed;top:calc(66px + env(safe-area-inset-top));left:14px;right:14px;z-index:20;display:flex;flex-direction:column;gap:9px}
+.searchwrap{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;width:calc(var(--col) - 28px);transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;gap:9px}
 .locpill{display:flex;align-items:center;gap:9px;background:#fff;border-radius:14px;padding:11px 14px;box-shadow:0 4px 18px rgba(0,0,0,.20)}
 .locpill .sq{width:10px;height:10px;background:#000;flex:none}
 .locpill label{font-size:12px;color:var(--mut);font-weight:600;flex:none}
@@ -51,11 +52,11 @@ input,select{font-family:inherit}
 .quickchips::-webkit-scrollbar{display:none}
 .quickchips button{flex:none;border:0;background:rgba(255,255,255,.95);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.16)}
 /* ---------- Bottom sheet ---------- */
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 34px rgba(0,0,0,.28);height:var(--sheetH);display:flex;flex-direction:column;transition:height .34s cubic-bezier(.32,.72,.24,1)}
+#sheet{position:fixed;left:50%;width:var(--col);transform:translateX(-50%);bottom:0;z-index:30;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 34px rgba(0,0,0,.28);height:var(--sheetH);display:flex;flex-direction:column;transition:height .34s cubic-bezier(.32,.72,.24,1)}
 #sheet.dragging{transition:none}
 .handle{padding:10px 0 4px;display:flex;justify-content:center;cursor:grab;touch-action:none;flex:none}
 .handle i{width:44px;height:5px;border-radius:99px;background:#d9d9d9;display:block}
-.sheetbody{overflow-y:auto;flex:1;padding:4px 18px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sheetbody{overflow-y:auto;flex:1;min-height:0;padding:4px 18px 0;overscroll-behavior:contain;scrollbar-width:thin}
 .view{animation:fade .22s}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
 .sheet h2{font-size:22px;letter-spacing:-.02em;font-weight:800}
@@ -84,12 +85,12 @@ input,select{font-family:inherit}
 .heart.on{color:#e11d48}
 .skel{border-radius:16px;height:82px;margin:8px 0;background:linear-gradient(100deg,#f0f0f0 40%,#e2e2e2 50%,#f0f0f0 60%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
-.bigbtn{display:block;width:100%;background:#000;color:#fff;border:0;border-radius:13px;padding:16px;font-weight:700;font-size:16px;margin:12px 0 6px}
+.bigbtn{display:block;width:100%;background:#000;color:#fff;border:0;border-radius:13px;padding:15px;font-weight:700;font-size:16px;margin:2px 0 6px}
 .bigbtn:active{background:#333}
 .bigbtn:disabled{opacity:.3}
 .ghostbtn{display:block;width:100%;background:#fff;color:#000;border:0;border-radius:13px;padding:13px;font-weight:600;font-size:14.5px;margin:4px 0}
 .ghostbtn:active{background:var(--soft)}
-.stickyfoot{position:sticky;bottom:0;background:#fff;padding:6px 0 calc(4px + env(safe-area-inset-bottom));box-shadow:0 -10px 18px -12px rgba(0,0,0,.18)}
+.stickyfoot{position:sticky;bottom:0;background:#fff;margin:10px -18px 0;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #eee;box-shadow:0 -12px 20px -14px rgba(0,0,0,.25);z-index:2}
 /* Menu */
 .dish{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 2px;border-bottom:1px solid #f0f0f0}
 .dish .nm{font-weight:600}
@@ -167,19 +168,17 @@ pre.code{background:#000;color:#e8e8e8;border-radius:13px;padding:15px;font-size
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0}
 .btnrow button{border:0;background:var(--soft);border-radius:999px;padding:9px 15px;font-weight:700;font-size:13.5px}
 .note{color:var(--mut);font-size:13px;padding:12px 0}
-#cartBar{position:fixed;left:14px;right:14px;bottom:calc(var(--sheetH) + 12px);z-index:29;background:#000;color:#fff;border:0;border-radius:15px;padding:15px 18px;font-weight:700;font-size:15.5px;display:flex;justify-content:space-between;box-shadow:0 10px 26px rgba(0,0,0,.35);transition:bottom .34s cubic-bezier(.32,.72,.24,1)}
-#toast{position:fixed;left:50%;top:calc(158px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:#000;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#cartBar{position:fixed;left:50%;width:calc(var(--col) - 28px);transform:translateX(-50%);bottom:calc(var(--sheetH) + 12px);z-index:29;background:#000;color:#fff;border:0;border-radius:15px;padding:15px 18px;font-weight:700;font-size:15.5px;display:flex;justify-content:space-between;box-shadow:0 10px 26px rgba(0,0,0,.35);transition:bottom .34s cubic-bezier(.32,.72,.24,1)}
+#toast{position:fixed;left:50%;top:calc(158px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:#000;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:calc(var(--col) - 28px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-@media(min-width:900px){
- .searchwrap{left:18px;right:auto;width:452px}
- #sheet{left:18px;right:auto;bottom:18px;width:452px;border-radius:24px;max-height:calc(100dvh - 210px)}
- #cartBar{left:18px;right:auto;width:452px;bottom:calc(var(--sheetH) + 30px)}
- .topbar{padding-left:18px;padding-right:18px}
+@media(min-width:700px){
+ #mapWrap{border-left:1px solid rgba(0,0,0,.12);border-right:1px solid rgba(0,0,0,.12)}
+ .brand{font-size:15px}
 }
 </style>
 </head>
 <body>
-<div id="mapWrap"><svg id="map" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map with nearby restaurants (simulated)"></svg></div>
+<div id="mapWrap"><svg id="map" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map with nearby restaurants (simulated)"></svg></div>
 
 <div class="topbar">
   <div class="brand">Twiggy Genie <span>MCP · 7 tools</span></div>
@@ -476,35 +475,49 @@ function parseRequest(text){
 </script>
 <script>
 /* ============ Map (stylised street map, no external tiles) ============ */
-const USER_POS=[520,470];
-const REST_POS={r1:[350,300],r2:[660,260],r3:[680,500],r4:[340,560],r5:[600,590],r6:[470,240],r7:[330,430],r8:[690,380]};
+const USER_POS=[308,398];
+const REST_POS={r1:[205,292],r2:[405,250],r3:[418,372],r4:[198,408],r5:[372,418],r6:[278,232],r7:[188,352],r8:[428,318]};
 let selectedRestId="r6",currentView="home",routeLen=0,trackStart=0,trackDur=75000,deliveredMsg=false;
 function buildMap(){
  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
- let s='<rect width="1000" height="1000" fill="#e9e9e9"/>';
- s+='<path d="M-40 760 C 240 690, 420 830, 700 780 S 980 860, 1060 800 L1060 1060 L-40 1060 Z" fill="#cfdde8"/>';
- s+='<ellipse cx="150" cy="150" rx="170" ry="105" fill="#d7e0cd"/><ellipse cx="905" cy="720" rx="150" ry="95" fill="#d7e0cd"/>';
- for(let i=0;i<130;i++){const x=rnd()*1000,y=rnd()*1000,w=36+rnd()*80,h=26+rnd()*64;
-   s+='<rect x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+h.toFixed(0)+'" rx="4" fill="'+(rnd()>.5?"#dedede":"#e2e2e2")+'"/>'}
- const roads=[[0,300,1000,240,30],[0,520,1000,560,34],[0,120,1000,180,20],[0,700,1000,640,22],
-  [220,0,300,1000,28],[520,0,470,1000,34],[780,0,850,1000,26],[80,0,60,1000,18],
-  [0,880,1000,900,20],[350,0,900,1000,16],[900,0,250,1000,14]];
- roads.forEach(r=>{s+='<line x1="'+r[0]+'" y1="'+r[1]+'" x2="'+r[2]+'" y2="'+r[3]+'" stroke="#fff" stroke-width="'+r[4]+'"/>'});
- roads.forEach(r=>{s+='<line x1="'+r[0]+'" y1="'+r[1]+'" x2="'+r[2]+'" y2="'+r[3]+'" stroke="#f2f2f2" stroke-width="2" stroke-dasharray="14 16"/>'});
- [["KORAMANGALA",330,265],["INDIRANAGAR",740,120],["HSR LAYOUT",830,610],["MG ROAD",610,360],["BTM LAYOUT",270,730]].forEach(l=>{
+ let s='<rect width="600" height="1000" fill="#e8ebee"/>';
+ // water + parks
+ s+='<path d="M-40 790 C 140 730, 260 850, 420 800 S 560 880, 640 830 L640 1060 L-40 1060 Z" fill="#bcd3e6"/>';
+ s+='<ellipse cx="86" cy="150" rx="105" ry="78" fill="#cfe0c3"/><ellipse cx="528" cy="716" rx="92" ry="70" fill="#cfe0c3"/><ellipse cx="500" cy="128" rx="80" ry="58" fill="#d6e4ca"/>';
+ // city blocks
+ for(let i=0;i<150;i++){const x=rnd()*580,y=rnd()*980,w=26+rnd()*58,h=20+rnd()*48;
+   s+='<rect x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+h.toFixed(0)+'" rx="3" fill="'+(rnd()>.5?"#dde1e6":"#e1e5ea")+'" stroke="#d0d5dc" stroke-width="1"/>'}
+ // minor streets (casing + white centre)
+ const minor=[];
+ for(let x=28;x<600;x+=64)minor.push([x+(rnd()*16-8),-20,x+(rnd()*16-8),1020,9]);
+ for(let y=36;y<1000;y+=72)minor.push([-20,y+(rnd()*14-7),620,y+(rnd()*14-7),9]);
+ minor.forEach(r=>{s+='<line x1="'+r[0].toFixed(0)+'" y1="'+r[1].toFixed(0)+'" x2="'+r[2].toFixed(0)+'" y2="'+r[3].toFixed(0)+'" stroke="#ccd1d8" stroke-width="'+(r[4]+3)+'"/>'});
+ minor.forEach(r=>{s+='<line x1="'+r[0].toFixed(0)+'" y1="'+r[1].toFixed(0)+'" x2="'+r[2].toFixed(0)+'" y2="'+r[3].toFixed(0)+'" stroke="#ffffff" stroke-width="'+r[4]+'"/>'});
+ // major roads
+ const roads=[[0,318,600,262,24],[0,528,600,566,27],[0,138,600,186,17],[0,706,600,652,19],
+  [138,0,186,1000,22],[318,0,282,1000,27],[472,0,516,1000,21],[46,0,34,1000,14],
+  [0,884,600,906,16],[214,0,548,1000,13],[548,0,150,1000,12]];
+ roads.forEach(r=>{s+='<line x1="'+r[0]+'" y1="'+r[1]+'" x2="'+r[2]+'" y2="'+r[3]+'" stroke="#c2c8d0" stroke-width="'+(r[4]+5)+'" stroke-linecap="round"/>'});
+ roads.forEach(r=>{s+='<line x1="'+r[0]+'" y1="'+r[1]+'" x2="'+r[2]+'" y2="'+r[3]+'" stroke="#ffffff" stroke-width="'+r[4]+'" stroke-linecap="round"/>'});
+ roads.forEach(r=>{s+='<line x1="'+r[0]+'" y1="'+r[1]+'" x2="'+r[2]+'" y2="'+r[3]+'" stroke="#dfe3e8" stroke-width="2" stroke-dasharray="12 14"/>'});
+ // road names along major roads
+ [["MG ROAD",392,282,-5],["100 FT ROAD",168,640,84],["OUTER RING RD",300,552,4],["HOSUR ROAD",492,452,83]].forEach(l=>{
+   s+='<text class="roadlabel" x="'+l[1]+'" y="'+l[2]+'" transform="rotate('+l[3]+' '+l[1]+' '+l[2]+')">'+l[0]+'</text>'});
+ // area labels, small
+ [["KORAMANGALA",196,272],["INDIRANAGAR",452,118],["HSR LAYOUT",468,622],["BTM LAYOUT",158,742],["MURUGESHPALYA",300,448]].forEach(l=>{
    s+='<text class="arealabel" x="'+l[1]+'" y="'+l[2]+'">'+l[0]+'</text>'});
  s+='<path id="routePath" d="" style="display:none"/><path id="routeDone" d="" style="display:none"/>';
  s+='<g id="pins"></g>';
- s+='<g id="riderG" style="display:none"><circle id="riderDot" r="17" fill="#000" stroke="#fff" stroke-width="5"/></g>';
- s+='<g><circle cx="'+USER_POS[0]+'" cy="'+USER_POS[1]+'" r="16" fill="#276ef1" opacity=".25"><animate attributeName="r" values="14;34;14" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.05;.35" dur="2.4s" repeatCount="indefinite"/></circle>'+
-    '<circle cx="'+USER_POS[0]+'" cy="'+USER_POS[1]+'" r="13" fill="#276ef1" stroke="#fff" stroke-width="5"/></g>';
+ s+='<g id="riderG" style="display:none"><circle id="riderDot" r="10" fill="#000" stroke="#fff" stroke-width="3.5"/></g>';
+ s+='<g><circle cx="'+USER_POS[0]+'" cy="'+USER_POS[1]+'" r="11" fill="#276ef1" opacity=".25"><animate attributeName="r" values="10;24;10" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.05;.35" dur="2.4s" repeatCount="indefinite"/></circle>'+
+    '<circle cx="'+USER_POS[0]+'" cy="'+USER_POS[1]+'" r="9" fill="#276ef1" stroke="#fff" stroke-width="3.5"/></g>';
  $("map").innerHTML=s;renderPins()}
 function renderPins(){
  $("pins").innerHTML=RESTAURANTS.map(r=>{const p=REST_POS[r.id];
   const dim=currentOrder&&!currentOrder.cancelled&&currentOrder.step<4&&currentOrder.restaurant!==r.name;
   return '<g class="pin'+(r.id===selectedRestId?" sel":"")+(dim?" dim":"")+'" data-pin="'+r.id+'" onclick="selectRestaurant(\''+r.id+'\',true)" transform="translate('+p[0]+','+p[1]+')">'+
-   '<path class="tail" d="M-9 12 L0 30 L9 12 Z"/><rect class="chip" x="-46" y="-26" width="92" height="42" rx="21"/>'+
-   '<text y="4">★ '+r.rating+'</text></g>'}).join("")}
+   '<path class="tail" d="M-5 10 L0 19 L5 10 Z"/><rect class="chip" x="-27" y="-14" width="54" height="26" rx="13"/><circle cx="0" cy="21" r="2.6" fill="#000"/>'+
+   '<text y="4.5">★ '+r.rating+'</text></g>'}).join("")}
 function routeD(restId){const p=REST_POS[restId],u=USER_POS;
  const mx=(p[0]+u[0])/2+(u[1]-p[1])*.18,my=(p[1]+u[1])/2-(u[0]-p[0])*.18;
  return "M"+p[0]+" "+p[1]+" Q"+mx.toFixed(0)+" "+my.toFixed(0)+" "+u[0]+" "+u[1]}

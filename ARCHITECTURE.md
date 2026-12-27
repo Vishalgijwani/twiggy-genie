@@ -1,0 +1,85 @@
+# Twiggy Genie — Architecture
+
+## Idea in one line
+
+Expose food ordering as **Model Context Protocol (MCP) tools**, so any AI assistant (the MCP *client*) can order food by calling typed tools on the Twiggy Genie *server* — no app UI required.
+
+## System diagram
+
+```mermaid
+flowchart LR
+    U[User] -->|"order 2 butter chicken<br/>and naan under ₹600"| C[Any AI assistant<br/>MCP client: Claude / ChatGPT /<br/>IDE agent / voice assistant]
+    C -->|1. tools/list| S[Twiggy Genie<br/>MCP server]
+    S -->|7 tool schemas| C
+    C -->|2. tools/call search_restaurants| S
+    C -->|3. tools/call get_menu| S
+    C -->|4. tools/call add_to_cart ×N| S
+    C -->|5. tools/call check_offers + apply_coupon| S
+    C -->|6. confirm with user| U
+    C -->|7. tools/call place_order| S
+    C -->|8. tools/call track_order| S
+    S --> D[(In-memory data<br/>8 fictional restaurants,<br/>cart, orders)]
+```
+
+The browser demo (`index.html`) replaces the MCP client with a small rule-based NLU engine so the whole flow is visible with no API key — but it calls the **same tool implementations with the same names, arguments and results** as `server/index.js`, and renders each call as a card. The registry tab renders the same manifest an MCP client receives from `tools/list`.
+
+## Components
+
+| Component | File | Role |
+|---|---|---|
+| Demo client | `index.html` | Chat UI, rule-based NLU (quantities, budget, veg-only, coupons, reorder, tracking), visible tool-call cards, cart + tracking panels, tool registry, server-code view. Zero dependencies. |
+| MCP server | `server/index.js` | Real MCP server on stdio (`@modelcontextprotocol/sdk` + `zod` schemas). Same 7 tools, same in-memory data and business logic. |
+| Data | in-memory in both | 8 fictional restaurants, menus, 3 coupons, one demo cart, orders map. No database, no external APIs. |
+
+## MCP tools (exact names)
+
+| Tool | Inputs | Returns |
+|---|---|---|
+| `search_restaurants` | `query?`, `veg_only?`, `min_rating?` | `{count, restaurants[{id,name,cuisine,rating,eta_min,area}]}` |
+| `get_menu` | `restaurant_id` | `{restaurant, items[{name,price,veg}]}` |
+| `check_offers` | `subtotal?` | `{subtotal, offers[{code,description,min_order,eligible}]}` |
+| `add_to_cart` | `restaurant_id`, `item_name`, `quantity` | `{added, quantity, restaurant, cart_subtotal, note?}` |
+| `apply_coupon` | `code` | `{applied, description, discount, new_total}` or `{error}` |
+| `place_order` | `address`, `payment_method?` (`UPI`/`card`/`cash_on_delivery`) | `{order_id, status, restaurant, total_paid, eta_min, payment}` |
+| `track_order` | `order_id` | `{order_id, status, step, of, eta_min}` |
+
+Design choices for LLM-friendliness: small, single-purpose tools; exact menu item names as identifiers (the model copies them from `get_menu` output instead of inventing IDs); errors returned as data (`{error: "…"}` with the reason and the numbers) so the model can self-correct, e.g. a coupon below its minimum order; money always in whole rupees.
+
+## Data model
+
+```text
+Restaurant { id, name, cuisine, rating, eta, area, menu: [ [name, price, veg], … ] }
+Coupon     { code → { desc, min, calc(subtotal), freeDel? } }
+Cart       { restaurantId, items: { itemName → qty } }        // single-restaurant cart
+Order      { id "TG-####", restaurant, items[{name,qty}], total,
+             address, payment, eta_min, placed_at }
+Totals     subtotal − coupon discount + delivery (₹40, free ≥ ₹499
+           or FREEDEL) + GST 5% on (subtotal − discount)
+```
+
+## Request flow (demo)
+
+1. User types a request → rule-based parser extracts items + quantities (longest menu-name match, shorthand like "naan"/"dosa"), budget (`under 600`), veg-only, coupon codes, and intents (order / track / reorder / offers / search).
+2. The orchestrator picks the restaurant covering the most requested items, then calls `search_restaurants` → `get_menu` → `add_to_cart` per item → `check_offers` → `apply_coupon` (best eligible) — each rendered as a tool-call card with JSON in/out.
+3. It summarises the cart, flags budget overruns and veg filtering, and **waits for explicit confirmation** before `place_order`.
+4. `place_order` returns an order id; tracking advances confirmed → preparing → picked up → on the way → delivered on a timer (demo) / elapsed time (server), queryable any time via `track_order`.
+5. Order history persists in `localStorage`; "reorder" replays `add_to_cart` calls for the last order.
+
+## Trade-offs
+
+- **Rule-based NLU in the demo vs a real LLM:** a real MCP client brings its own LLM, so shipping one in the demo would need an API key and break the zero-setup live link. The parser covers the brief's core phrasings (items, quantities, budget, veg, offers, reorder, track) and is honestly labelled a stand-in. The server is client-agnostic and works with a real LLM today.
+- **In-memory, single-user state:** right for a prototype and for stdio MCP (one client process per user). Production would key carts/orders by user id in a database and add auth — the tool surface would not change.
+- **Single-restaurant cart:** mirrors real food apps; switching restaurant clears the cart and says so in the tool result (`note`), so the model can inform the user.
+- **Simulated payment/delivery:** `place_order` and `track_order` are honest simulations; integrating a payment gateway and rider fleet is out of scope for the round. The confirmation-before-order step is kept real, because that is the safety-critical UX pattern for agentic commerce.
+- **stdio transport:** simplest MCP transport, works with desktop clients today. An HTTP/SSE transport (see `PORT` in `.env.example`) is the path to hosted, multi-user deployment.
+- **Zero-dependency single-file demo:** deploys to GitHub Pages as-is and works offline; the cost is duplicated tool logic between `index.html` and `server/index.js`, kept identical by mirroring names, schemas and maths.
+
+## Testing done
+
+- `node --check` on every script block in `index.html` and on `server/index.js`.
+- ID-wiring check: every `$("…")` reference resolves to an element id (including dynamic tab ids).
+- Logic tests (Node, DOM stubbed): parsing ("order 2 butter chicken and naan under 600", "veg only dosa under 300"), search, menu, add-to-cart, offers, coupon maths (₹778 − ₹120 FIRST50 + ₹33 GST = ₹691), order placement, tracking, unknown-coupon error, restaurant-switch cart clearing.
+
+## Future work
+
+Real restaurant/payment integrations, per-user auth + persistent carts, HTTP transport for hosted deployment, address book + saved preferences ("my usual"), group orders, and proactive reordering ("it's Friday — your usual biryani?") — all as additional MCP tools, no client changes needed.

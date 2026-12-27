@@ -1,0 +1,1 @@
+{"dependencies":{"@modelcontextprotocol/sdk":"^1.0.0","zod":"^3.23.8"},"description":"Twiggy Genie MCP server — order food from any AI assistant over the Model Context Protocol","engines":{"node":">=18"},"main":"index.js","name":"twiggy-genie-mcp-server","scripts":{"start":"node index.js"},"type":"module","version":"1.0.0"}
